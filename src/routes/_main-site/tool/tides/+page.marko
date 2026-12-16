@@ -1,5 +1,5 @@
-import { type Station, nearest } from "./tide";
-client import { loadConstituents, monthPaths } from "./tide";
+import { type Station, monthPaths } from "./tide";
+client import { nearestStation } from "./tide";
 
 static const WIDTH = 600;
 static const ROW = 40;
@@ -7,23 +7,13 @@ static const ROW = 40;
 <let/lat=37.8>
 <let/lon=-122.4>
 <let/year=new Date().getFullYear()>
-<let/stations=null as Station[] | null>
-<let/paths=null as string[] | null>
-<const/station=stations && nearest(stations, lat, lon)>
+<let/station=undefined as Station | null | undefined>
+<const/paths=station && monthPaths(station, year, WIDTH, ROW)>
 
 <script>
-  fetch("/tides/index.json")
-    .then((res) => res.json())
-    .then((list) => (stations = list));
-</script>
-
-<script>
-  if (!station) return;
-  paths = null;
-  loadConstituents(station[4]).then((constituents) => {
-    if (!$signal.aborted) {
-      paths = monthPaths(station, constituents, year, WIDTH, ROW);
-    }
+  station = undefined;
+  nearestStation(lat, lon).then((found) => {
+    if (!$signal.aborted) station = found;
   });
 </script>
 
@@ -46,7 +36,15 @@ static const ROW = 40;
     }
   >
 </p>
-<p>${station ? station[0] : "Loading stations…"}</p>
+<p>
+  ${
+    station
+      ? station.name
+      : station === null
+        ? "No tide station within a few hundred km"
+        : "Finding the nearest station…"
+  }
+</p>
 
 <if=paths>
   <svg viewBox=`0 0 ${WIDTH} ${ROW * 12}` fill="none" stroke="currentColor">
