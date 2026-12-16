@@ -1,7 +1,7 @@
 import { ROWS, rows } from "./rows";
 
-<let-search/height=ROWS.height key="rows.height"/>
-<let-search/line=ROWS.line key="rows.line"/>
+<let-search/height=ROWS.height key="height"/>
+<let-search/line=ROWS.line key="line"/>
 
 <poster|tide| title="Rows" data=$global.data line=line>
   <for|d| of=rows(tide, height)>

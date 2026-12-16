@@ -20,5 +20,13 @@ export default Run.ALL((ctx, next) => {
   const params = ctx.url.searchParams;
   const q = params.get("q") ?? "";
   const year = parseInt(params.get("year")!) || new Date().getFullYear();
-  return next({ q, year, found: find(params, q, year) });
+  const place = new URLSearchParams(
+    [...params].filter(([key]) => ["q", "lat", "lon", "year"].includes(key)),
+  );
+  return next({
+    q,
+    year,
+    search: `${place}` && `?${place}`,
+    found: find(params, q, year),
+  });
 });

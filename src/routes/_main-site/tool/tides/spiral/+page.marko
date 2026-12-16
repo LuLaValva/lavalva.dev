@@ -1,8 +1,8 @@
 import { SPIRAL, spiral } from "./spiral";
 
-<let-search/turns=SPIRAL.turns key="spiral.turns"/>
-<let-search/height=SPIRAL.height key="spiral.height"/>
-<let-search/line=SPIRAL.line key="spiral.line"/>
+<let-search/turns=SPIRAL.turns key="turns"/>
+<let-search/height=SPIRAL.height key="height"/>
+<let-search/line=SPIRAL.line key="line"/>
 
 <poster|tide| title="Spiral" data=$global.data line=line>
   <path d=spiral(tide, turns, height)/>

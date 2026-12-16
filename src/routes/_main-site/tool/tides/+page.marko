@@ -55,7 +55,7 @@ import { SPIRAL, spiral } from "./spiral/spiral";
     ]>
     <div class="cards">
       <for|card| of=cards>
-        <a class="card" href=`/tool/tides/${card.key}${$global.url.search}`>
+        <a class="card" href=`/tool/tides/${card.key}${$global.data.search}`>
           <svg viewBox=`0 0 ${SIZE} ${SIZE}` stroke-width=1.5>
             <for|d| of=card.paths>
               <path d=d/>

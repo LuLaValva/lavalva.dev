@@ -3,7 +3,7 @@ import { SIZE, type Tide } from "../chart";
 
 export interface Input {
   title: string;
-  data: { year: number; found: Promise<Found> };
+  data: { year: number; search: string; found: Promise<Found> };
   line: number;
   controls: Marko.AttrTag<{ content: Marko.Body }>;
   content: Marko.Body<[Tide]>;
@@ -13,16 +13,7 @@ static function degrees(value: number, positive: string, negative: string) {
   return `${Math.abs(value).toFixed(3)}° ${value < 0 ? negative : positive}`;
 }
 
-<p>
-  <a
-    href=`/tool/tides${$global.url.search}`
-    onClick(e, link) {
-      link.search = location.search;
-    }
-  >
-    ← All styles
-  </a>
-</p>
+<p><a href=`/tool/tides${input.data.search}`>← All styles</a></p>
 <await|found|=input.data.found>
   <if=found>
     <div class="poster-page">
