@@ -1,10 +1,9 @@
 import type { Found } from "../+middleware";
-import type { Tide } from "../chart";
+import { SIZE, type Tide } from "../chart";
 
 export interface Input {
   title: string;
   data: { year: number; found: Promise<Found> };
-  viewBox: string;
   line: number;
   controls: Marko.AttrTag<{ content: Marko.Body }>;
   content: Marko.Body<[Tide]>;
@@ -34,7 +33,7 @@ static function degrees(value: number, positive: string, negative: string) {
           y=60
           width=480
           height=480
-          viewBox=input.viewBox
+          viewBox=`0 0 ${SIZE} ${SIZE}`
           stroke="black"
           stroke-width=input.line
         >

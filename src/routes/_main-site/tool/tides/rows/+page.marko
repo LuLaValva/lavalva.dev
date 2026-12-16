@@ -3,7 +3,7 @@ import { ROWS, rows } from "./rows";
 <let-search/height=ROWS.height key="rows.height"/>
 <let-search/line=ROWS.line key="rows.line"/>
 
-<poster|tide| title="Rows" data=$global.data viewBox="0 0 600 480" line=line>
+<poster|tide| title="Rows" data=$global.data line=line>
   <for|d| of=rows(tide, height)>
     <path d=d/>
   </for>

@@ -4,7 +4,7 @@ import { RINGS, rings } from "./rings";
 <let-search/hole=RINGS.hole key="rings.hole"/>
 <let-search/line=RINGS.line key="rings.line"/>
 
-<poster|tide| title="Rings" data=$global.data viewBox="0 0 600 600" line=line>
+<poster|tide| title="Rings" data=$global.data line=line>
   <for|d| of=rings(tide, height, hole)>
     <path d=d/>
   </for>

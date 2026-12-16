@@ -1,20 +1,12 @@
+import { SIZE } from "./chart";
 import { RINGS, rings } from "./rings/rings";
 import { ROWS, rows } from "./rows/rows";
 import { SPIRAL, spiral } from "./spiral/spiral";
 
-static function setting(
-  params: URLSearchParams,
-  key: string,
-  fallback: number,
-) {
-  return parseFloat(params.get(key)!) || fallback;
-}
-
-<const/{ q, year, found }=$global.data>
-<const/params=$global.url.searchParams>
+<const/{ q, year }=$global.data>
 
 <h1>Tide Graph Generator</h1>
-<await|found|=found>
+<await|found|=$global.data.found>
   <form method="get">
     <input
       type="search"
@@ -49,39 +41,22 @@ static function setting(
       </p>
     </if>
     <const/cards=[
-      {
-        key: "rows",
-        name: "Rows",
-        viewBox: "0 0 600 480",
-        paths: rows(found.tide, setting(params, "rows.height", ROWS.height)),
-      },
+      { key: "rows", name: "Rows", paths: rows(found.tide, ROWS.height) },
       {
         key: "rings",
         name: "Rings",
-        viewBox: "0 0 600 600",
-        paths: rings(
-          found.tide,
-          setting(params, "rings.height", RINGS.height),
-          setting(params, "rings.hole", RINGS.hole),
-        ),
+        paths: rings(found.tide, RINGS.height, RINGS.hole),
       },
       {
         key: "spiral",
         name: "Spiral",
-        viewBox: "0 0 600 600",
-        paths: [
-          spiral(
-            found.tide,
-            setting(params, "spiral.turns", SPIRAL.turns),
-            setting(params, "spiral.height", SPIRAL.height),
-          ),
-        ],
+        paths: [spiral(found.tide, SPIRAL.turns, SPIRAL.height)],
       },
     ]>
     <div class="cards">
       <for|card| of=cards>
         <a class="card" href=`/tool/tides/${card.key}${$global.url.search}`>
-          <svg viewBox=card.viewBox>
+          <svg viewBox=`0 0 ${SIZE} ${SIZE}` stroke-width=1.5>
             <for|d| of=card.paths>
               <path d=d/>
             </for>

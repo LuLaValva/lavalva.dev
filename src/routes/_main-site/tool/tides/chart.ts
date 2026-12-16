@@ -1,6 +1,7 @@
 export type Tide = { months: number[]; levels: number[] };
 
 export const STEP = 30 * 60000;
+export const SIZE = 600;
 const DAY = 86400000;
 
 export function path(points: [number, number][]) {

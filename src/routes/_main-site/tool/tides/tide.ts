@@ -4,7 +4,7 @@ import { STEP, type Tide } from "./chart";
 type Offsets = Parameters<
   ReturnType<typeof createTidePredictor>["getTimelinePrediction"]
 >[0]["offsets"];
-export type Station = {
+type Station = {
   name: string;
   lat: number;
   lon: number;
@@ -12,7 +12,6 @@ export type Station = {
   offsets?: Offsets;
   constituents: [name: string, amplitude: number, phase: number][];
 };
-export type Point = { time: number; level: number };
 
 const loadStations = async () =>
   (await import("./stations.json")).default as Station[];
@@ -47,12 +46,11 @@ export async function search(query: string, limit = 8) {
     .map(({ station }) => station);
 }
 
-export function predict(
+function predict(
   { constituents, offsets }: Station,
   start: number,
   end: number,
-  stepMinutes = 30,
-): Point[] {
+) {
   return createTidePredictor(
     constituents.map(([name, amplitude, phase]) => ({
       name,
@@ -63,13 +61,13 @@ export function predict(
     .getTimelinePrediction({
       start: new Date(start),
       end: new Date(end),
-      timeFidelity: stepMinutes * 60,
+      timeFidelity: STEP / 1000,
       offsets,
     })
-    .map((p) => ({ time: p.time.getTime(), level: p.level }));
+    .map((p) => p.level);
 }
 
-export function monthStart(year: number, month: number, timeZone: string) {
+function monthStart(year: number, month: number, timeZone: string) {
   const utc = Date.UTC(year, month, 1);
   const local = Date.parse(
     new Date(utc).toLocaleString("sv-SE", { timeZone }).replace(" ", "T") + "Z",
@@ -81,9 +79,7 @@ export function yearTide(station: Station, year: number): Tide {
   const months = Array.from({ length: 13 }, (_, month) =>
     monthStart(year, month, station.timeZone),
   );
-  const levels = predict(station, months[0], months[12], STEP / 60000).map(
-    (p) => p.level,
-  );
+  const levels = predict(station, months[0], months[12]);
   const low = Math.min(...levels);
   const range = Math.max(...levels) - low;
   return {
