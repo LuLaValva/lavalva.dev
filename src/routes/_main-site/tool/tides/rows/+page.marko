@@ -2,28 +2,11 @@ import { ROWS, rows } from "./rows";
 
 <let-search/height=ROWS.height key="height"/>
 <let-search/gap=ROWS.gap key="gap"/>
-<let-search/line=ROWS.line key="line"/>
-<let-search/months=true key="months"/>
-<let-search/days=true key="days"/>
-<let-search/times="highs" key="times"/>
-<let-search/clock="analog" key="clock"/>
 
-<poster|tide| title="Rows" data=$global.data line=line>
-  <chart
-    tide=tide
-    layout=rows(tide, height, gap)
-    months=months
-    days=days
-    times=times
-    clock=clock
-  />
-  <@controls>
+<poster|tide, marks| title="Rows" data=$global.data>
+  <chart tide=tide layout=() => rows(tide, height, gap) ...marks/>
+  <@shape>
     <slider label="Height" min=0.1 max=2 step=0.05 value:=height/>
     <slider label="Gap" min=0 max=1 step=0.05 value:=gap/>
-    <slider label="Line" min=0.25 max=6 step=0.25 value:=line/>
-    <toggle label="Months" checked:=months/>
-    <toggle label="Days" checked:=days/>
-    <choice label="Times" options=["off", "highs", "lows", "all"] value:=times/>
-    <choice label="Clock" options=["analog", "digital"] value:=clock/>
-  </@controls>
+  </@shape>
 </poster>

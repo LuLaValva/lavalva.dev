@@ -1,43 +1,205 @@
 import type { Found } from "../+middleware";
-import type { Tide } from "../chart";
+import type { Marks, Tide } from "../chart";
 
 export interface Input {
   title: string;
   data: { year: number; search: string; found: Promise<Found> };
-  line: number;
-  controls: Marko.AttrTag<{ content: Marko.Body }>;
-  content: Marko.Body<[Tide]>;
+  dial?: boolean;
+  shape: Marko.AttrTag<{ content: Marko.Body }>;
+  content: Marko.Body<[Tide, Marks]>;
 }
+
+static const WIDTH = 600;
+static const PAPERS: Record<string, number> = {
+  "3:4": 4 / 3,
+  "2:3": 3 / 2,
+  "4:5": 5 / 4,
+  ISO: Math.SQRT2,
+  "1:1": 1,
+  "4:3": 3 / 4,
+};
+static const FONTS: Record<string, string> = {
+  serif: "Georgia, serif",
+  sans: "'Helvetica Neue', Arial, sans-serif",
+  mono: "ui-monospace, Menlo, monospace",
+};
 
 static function degrees(value: number, positive: string, negative: string) {
   return `${Math.abs(value).toFixed(3)}° ${value < 0 ? negative : positive}`;
 }
 
+<let-search/paper="3:4" key="paper"/>
+<let-search/margin=0.1 key="margin"/>
+<let-search/background="#ffffff" key="background"/>
+<let-search/ink="#000000" key="ink"/>
+<let-search/line=1.5 key="line"/>
+<let-search/accent="#000000" key="accent"/>
+<let-search/months=true key="months"/>
+<let-search/monthStyle="letter" key="monthStyle"/>
+<let-search/monthSize=1 key="monthSize"/>
+<let-search/days=true key="days"/>
+<let-search/dayEvery=5 key="dayEvery"/>
+<let-search/daySize=1 key="daySize"/>
+<let-search/times="highs" key="times"/>
+<let-search/clock="analog" key="clock"/>
+<let-search/hours="24h" key="hours"/>
+<let-search/timeSize=1 key="timeSize"/>
+<let-search/timeDistance=0.35 key="timeDistance"/>
+<let-search/text=true key="text"/>
+<let-search/heading="" key="heading"/>
+<let-search/subheading="" key="subheading"/>
+<let-search/footer="" key="footer"/>
+<let-search/font="serif" key="font"/>
+<let-search/textSize=1 key="textSize"/>
+<let-search/uppercase=false key="uppercase"/>
+<let-search/textColor="#000000" key="textColor"/>
+
+<const/height=WIDTH * (PAPERS[paper] ?? PAPERS["3:4"])>
+<const/edge=WIDTH * margin>
+<const/block=text ? 130 * textSize : 0>
+<const/chart=Math.max(
+  60,
+  Math.min(WIDTH - 2 * edge, height - 2 * edge - block),
+)>
+<const/textTop=edge + chart + (height - 2 * edge - chart - block) / 2>
+<const/marks={
+  line,
+  months,
+  monthStyle,
+  monthSize,
+  days: input.dial !== false && days,
+  dayEvery,
+  daySize,
+  times,
+  clock,
+  hours,
+  timeSize,
+  timeDistance,
+}>
+
 <p><a href=`/tool/tides${input.data.search}`>← All styles</a></p>
 <await|found|=input.data.found>
   <if=found>
     <div class="poster-page">
-      <svg class="poster" viewBox="0 0 600 800">
-        <rect width=600 height=800 fill="white"/>
+      <svg class="poster" viewBox=`0 0 ${WIDTH} ${height}`>
+        <rect width=WIDTH height=height fill=background/>
         <svg
-          x=60
-          y=60
-          width=480
-          height=480
-          color="black"
-          stroke-width=input.line
+          x=(WIDTH - chart) / 2
+          y=edge
+          width=chart
+          height=chart
+          style=`--ink:${ink};--accent:${accent};--paper:${background}`
         >
-          <${input.content}(found.tide)/>
+          <${input.content}(found.tide, marks)/>
         </svg>
-        <text x=300 y=640 font-size=28>${found.name}</text>
-        <text x=300 y=675 font-size=14>
-          ${degrees(found.lat, "N", "S")}, ${degrees(found.lon, "E", "W")}
-        </text>
-        <text x=300 y=740 font-size=18>${input.data.year}</text>
+        <if=text>
+          <g fill=textColor font-family=FONTS[font] class={ uppercase }>
+            <text x=WIDTH / 2 y=textTop + 50 * textSize font-size=28 * textSize>
+              ${heading || found.name}
+            </text>
+            <text x=WIDTH / 2 y=textTop + 82 * textSize font-size=14 * textSize>
+              ${
+                subheading ||
+                `${degrees(found.lat, "N", "S")}, ${degrees(found.lon, "E", "W")}`
+              }
+            </text>
+            <text
+              x=WIDTH / 2
+              y=textTop + 120 * textSize
+              font-size=18 * textSize
+            >
+              ${footer || input.data.year}
+            </text>
+          </g>
+        </if>
       </svg>
       <div class="controls">
         <h1>${input.title}</h1>
-        <${input.controls}/>
+        <details open>
+          <summary>Shape</summary>
+          <${input.shape}/>
+        </details>
+        <details>
+          <summary>Line</summary>
+          <slider label="Width" min=0.25 max=6 step=0.25 value:=line/>
+          <field type="color" label="Color" value:=ink/>
+        </details>
+        <details>
+          <summary>Labels</summary>
+          <toggle label="Months" checked:=months/>
+          <if=months>
+            <fieldset>
+              <choice
+                label="Style"
+                options=["letter", "number"]
+                value:=monthStyle
+              />
+              <slider label="Size" min=0.5 max=3 step=0.1 value:=monthSize/>
+            </fieldset>
+          </if>
+          <if=input.dial !== false>
+            <toggle label="Days" checked:=days/>
+            <if=days>
+              <fieldset>
+                <slider label="Every" min=1 max=10 step=1 value:=dayEvery/>
+                <slider label="Size" min=0.5 max=3 step=0.1 value:=daySize/>
+              </fieldset>
+            </if>
+          </if>
+          <choice
+            label="Times"
+            options=["off", "highs", "lows", "all"]
+            value:=times
+          />
+          <if=times !== "off">
+            <fieldset>
+              <choice label="Clock" options=["analog", "digital"] value:=clock/>
+              <if=clock === "digital">
+                <choice label="Hours" options=["24h", "12h"] value:=hours/>
+              </if>
+              <slider label="Size" min=0.5 max=4 step=0.1 value:=timeSize/>
+              <slider
+                label="Distance"
+                min=0
+                max=1.5
+                step=0.05
+                value:=timeDistance
+              />
+            </fieldset>
+          </if>
+          <field type="color" label="Color" value:=accent/>
+        </details>
+        <details>
+          <summary>Text</summary>
+          <toggle label="Show" checked:=text/>
+          <if=text>
+            <field label="Title" placeholder=found.name value:=heading/>
+            <field
+              label="Subtitle"
+              placeholder="Coordinates"
+              value:=subheading
+            />
+            <field
+              label="Footer"
+              placeholder=`${input.data.year}`
+              value:=footer
+            />
+            <choice label="Font" options=["serif", "sans", "mono"] value:=font/>
+            <slider label="Size" min=0.5 max=2 step=0.05 value:=textSize/>
+            <toggle label="Uppercase" checked:=uppercase/>
+            <field type="color" label="Color" value:=textColor/>
+          </if>
+        </details>
+        <details>
+          <summary>Paper</summary>
+          <choice
+            label="Shape"
+            options=["3:4", "2:3", "4:5", "ISO", "1:1", "4:3"]
+            value:=paper
+          />
+          <slider label="Margin" min=0 max=0.25 step=0.01 value:=margin/>
+          <field type="color" label="Color" value:=background/>
+        </details>
       </div>
     </div>
   </if>
@@ -57,24 +219,52 @@ static function degrees(value: number, positive: string, negative: string) {
   .poster {
     height: min(85vh, 130vw);
     max-width: 100%;
-    fill: none;
     box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.3);
 
     text {
-      fill: black;
-      font-family: Georgia, serif;
       text-anchor: middle;
+    }
+
+    .uppercase {
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
     }
   }
 
   .controls {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    min-width: 16rem;
+    gap: 0.5rem;
+    width: 18rem;
 
     h1 {
       margin: 0;
+    }
+
+    details {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      border-top: 1px solid;
+      padding-top: 0.5rem;
+    }
+
+    details[open] {
+      padding-bottom: 0.5rem;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    fieldset {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin: 0 0 0 1.5rem;
+      padding: 0;
+      border: none;
     }
 
     label {
@@ -83,11 +273,13 @@ static function degrees(value: number, positive: string, negative: string) {
       align-items: center;
 
       span {
-        width: 4rem;
+        width: 4.5rem;
       }
 
-      input {
+      input:not([type="checkbox"]),
+      select {
         flex: 1;
+        min-width: 0;
       }
     }
   }

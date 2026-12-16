@@ -1,6 +1,6 @@
 import { DAY, type Layout, SIZE, type Tide, monthIndex } from "../chart";
 
-export const ROWS = { height: 0.6, gap: 0.4, line: 1.5 };
+export const ROWS = { height: 0.6, gap: 0.4 };
 
 const LEFT = 16;
 const TOP = 16;

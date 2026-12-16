@@ -1,0 +1,16 @@
+export interface Input {
+  label: string;
+  type?: "text" | "color";
+  placeholder?: string;
+  value: string;
+  valueChange: (value: string) => void;
+}
+
+<label>
+  <span>${input.label}</span>
+  <input
+    type=input.type ?? "text"
+    placeholder=input.placeholder
+    value:=input.value
+  >
+</label>

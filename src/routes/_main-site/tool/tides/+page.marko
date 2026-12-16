@@ -43,17 +43,24 @@ import { SPIRAL, spiral } from "./spiral/spiral";
       {
         key: "rows",
         name: "Rows",
-        layout: rows(found.tide, ROWS.height, ROWS.gap),
+        layout: () => rows(found.tide, ROWS.height, ROWS.gap),
       },
       {
         key: "rings",
         name: "Rings",
-        layout: rings(found.tide, RINGS.height, RINGS.hole),
+        layout: () => rings(found.tide, RINGS.height, RINGS.hole, RINGS.rotate),
       },
       {
         key: "spiral",
         name: "Spiral",
-        layout: spiral(found.tide, SPIRAL.length, SPIRAL.height, SPIRAL.core),
+        layout: () =>
+          spiral(
+            found.tide,
+            SPIRAL.length,
+            SPIRAL.height,
+            SPIRAL.core,
+            SPIRAL.rotate,
+          ),
       },
     ]>
     <div class="cards">

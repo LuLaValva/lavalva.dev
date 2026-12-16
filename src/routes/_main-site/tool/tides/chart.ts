@@ -18,6 +18,21 @@ export type Layout = {
   continuous?: boolean;
 };
 
+export type Marks = {
+  line?: number;
+  months?: boolean;
+  monthStyle?: string;
+  monthSize?: number;
+  days?: boolean;
+  dayEvery?: number;
+  daySize?: number;
+  times?: string;
+  clock?: string;
+  hours?: string;
+  timeSize?: number;
+  timeDistance?: number;
+};
+
 export const STEP = 30 * 60000;
 export const DAY = 86400000;
 export const SIZE = 600;
@@ -64,15 +79,17 @@ export function trace({ months, levels }: Tide, layout: Layout) {
   });
 }
 
-export function hands([x, y]: Point, clock: number) {
+export function hands([x, y]: Point, clock: number, size: number) {
   const hand = (turn: number, length: number) => {
     const [hx, hy] = polar(0, length, turn);
     return `M${x.toFixed(1)} ${y.toFixed(1)}l${hx.toFixed(1)} ${hy.toFixed(1)}`;
   };
-  return hand(clock / 720, 1.6) + hand(clock / 60, 2.6);
+  return hand(clock / 720, 1.6 * size) + hand(clock / 60, 2.6 * size);
 }
 
-export function digital(clock: number) {
-  const pad = (n: number) => `${Math.floor(n)}`.padStart(2, "0");
-  return `${pad(clock / 60)}:${pad(clock % 60)}`;
+export function digital(clock: number, hours: string) {
+  const minutes = `${clock % 60}`.padStart(2, "0");
+  const hour = Math.floor(clock / 60);
+  if (hours === "24h") return `${`${hour}`.padStart(2, "0")}:${minutes}`;
+  return `${hour % 12 || 12}:${minutes}${hour < 12 ? "a" : "p"}`;
 }

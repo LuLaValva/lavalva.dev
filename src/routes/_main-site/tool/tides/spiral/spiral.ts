@@ -1,6 +1,6 @@
 import { type Layout, SIZE, type Tide, polar } from "../chart";
 
-export const SPIRAL = { length: 30, height: 0.8, core: 0.25, line: 1.5 };
+export const SPIRAL = { length: 30, height: 0.8, core: 0.25, rotate: 0 };
 
 const CENTER = SIZE / 2;
 const OUTER = CENTER - 10;
@@ -10,6 +10,7 @@ export function spiral(
   length: number,
   height: number,
   core: number,
+  rotate: number,
 ): Layout {
   const inner = OUTER * core;
   const total = length * SIZE;
@@ -28,7 +29,7 @@ export function spiral(
     return polar(
       CENTER,
       inner + growth * theta + pitch * (level - 0.5) * height,
-      theta / (2 * Math.PI),
+      rotate + theta / (2 * Math.PI),
     );
   };
   return {

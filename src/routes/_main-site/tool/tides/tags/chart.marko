@@ -1,38 +1,47 @@
-import { type Layout, SIZE, type Tide, digital, hands, trace } from "../chart";
+import {
+  type Layout,
+  type Marks,
+  SIZE,
+  type Tide,
+  digital,
+  hands,
+  trace,
+} from "../chart";
 
-export interface Input {
+export interface Input extends Marks {
   tide: Tide;
-  layout: Layout;
-  line?: number;
-  months?: boolean;
-  days?: boolean;
-  times?: string;
-  clock?: string;
+  layout: () => Layout;
 }
 
-static const LETTERS = [..."JFMAMJJASOND"];
-static const DIAL = [1, 5, 10, 15, 20, 25, 30];
+static const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
 
-<const/{ tide, layout }=input>
-<const/paths=trace(tide, layout)>
-<const/letters=LETTERS.map((letter, month) => ({
-  letter,
-  point: layout.month(month),
-}))>
-<const/dial=(
-  layout.dial ? DIAL.map((day) => ({ day, point: layout.dial!(day) })) : []
+<const/{ tide }=input>
+<const/paths=trace(tide, input.layout())>
+<const/monthPoints=Array.from({ length: 12 }, (_, month) =>
+  input.layout().month(month),
 )>
-<const/marks=tide.extremes.map((e) => ({
-  high: e.high,
-  clock: e.clock,
-  point: layout.place(e.time, e.level + (e.high ? 0.35 : -0.35)),
-}))>
+<const/dialPoints=(() => {
+  const { dial } = input.layout();
+  return dial ? DAYS.map((day) => ({ day, point: dial(day) })) : [];
+})()>
+<const/marks=(() => {
+  const { place } = input.layout();
+  const distance = input.timeDistance ?? 0.35;
+  return tide.extremes.map((e) => ({
+    high: e.high,
+    clock: e.clock,
+    point: place(e.time, e.level + (e.high ? distance : -distance)),
+  }));
+})()>
+<const/every=input.dayEvery ?? 5>
+<const/dial=dialPoints.filter(({ day }) => day === 1 || day % every === 0)>
 <const/shown=marks.filter(
   (mark) =>
     input.times === "all" ||
     (input.times === "highs" && mark.high) ||
     (input.times === "lows" && !mark.high),
 )>
+<const/timeSize=input.timeSize ?? 1>
 
 <svg class="tide-chart" viewBox=`0 0 ${SIZE} ${SIZE}` stroke-width=input.line>
   <for|d| of=paths>
@@ -40,35 +49,43 @@ static const DIAL = [1, 5, 10, 15, 20, 25, 30];
   </for>
   <if=input.days>
     <for|{ day, point: [x, y] }| of=dial>
-      <text class="dial" x=x y=y>${day}</text>
+      <text class="dial" x=x y=y font-size=8 * (input.daySize ?? 1)>
+        ${day}
+      </text>
     </for>
   </if>
   <if=input.months>
-    <for|{ letter, point: [x, y] }| of=letters>
-      <text class="month" x=x y=y>${letter}</text>
+    <for|[x, y], month| of=monthPoints>
+      <text class="month" x=x y=y font-size=8 * (input.monthSize ?? 1)>
+        ${input.monthStyle === "number" ? month + 1 : "JFMAMJJASOND"[month]}
+      </text>
     </for>
   </if>
   <if=input.clock === "digital">
     <for|{ clock, point: [x, y] }| of=shown>
-      <text class="time" x=x y=y>${digital(clock)}</text>
+      <text class="time" x=x y=y font-size=3 * timeSize>
+        ${digital(clock, input.hours ?? "24h")}
+      </text>
     </for>
   </if>
   <else>
     <path
       class="hands"
-      d=shown.map((mark) => hands(mark.point, mark.clock)).join("")
+      stroke-width=0.4 * timeSize
+      d=shown.map((mark) => hands(mark.point, mark.clock, timeSize)).join("")
     />
   </else>
 </svg>
 
 <style>
   .tide-chart {
+    overflow: visible;
     fill: none;
-    stroke: currentColor;
+    stroke: var(--ink, currentColor);
     stroke-linecap: round;
 
     text {
-      fill: currentColor;
+      fill: var(--accent, currentColor);
       stroke: none;
       text-anchor: middle;
       dominant-baseline: central;
@@ -76,18 +93,13 @@ static const DIAL = [1, 5, 10, 15, 20, 25, 30];
 
     .month,
     .dial {
-      font-size: 8px;
       paint-order: stroke;
-      stroke: white;
+      stroke: var(--paper, white);
       stroke-width: 3px;
     }
 
-    .time {
-      font-size: 3px;
-    }
-
     .hands {
-      stroke-width: 0.4;
+      stroke: var(--accent, currentColor);
     }
   }
 </style>
