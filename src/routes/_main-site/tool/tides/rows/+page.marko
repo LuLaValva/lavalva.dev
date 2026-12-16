@@ -1,0 +1,29 @@
+import { ROWS, rows } from "./rows";
+
+<let-search/height=`${ROWS.height}` key="rows.height"/>
+<let-search/line=`${ROWS.line}` key="rows.line"/>
+
+<await|found|=$global.data.found>
+  <if=found>
+    <poster
+      title="Rows"
+      viewBox="0 0 600 480"
+      line=line
+      name=found.name
+      lat=found.lat
+      lon=found.lon
+      year=$global.data.year
+    >
+      <for|d| of=rows(found.tide, +height)>
+        <path d=d/>
+      </for>
+      <@controls>
+        <slider label="Height" min=0.1 max=4 step=0.1 value:=height/>
+        <slider label="Line" min=0.25 max=6 step=0.25 value:=line/>
+      </@controls>
+    </poster>
+  </if>
+  <else>
+    <p>No tide station found.</p>
+  </else>
+</await>

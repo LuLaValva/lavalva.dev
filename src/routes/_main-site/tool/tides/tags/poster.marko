@@ -1,0 +1,104 @@
+export interface Input {
+  title: string;
+  viewBox: string;
+  line: string;
+  name: string;
+  lat: number;
+  lon: number;
+  year: number;
+  controls: Marko.AttrTag<{ content: Marko.Body }>;
+  content: Marko.Body;
+}
+
+static function degrees(value: number, positive: string, negative: string) {
+  return `${Math.abs(value).toFixed(3)}° ${value < 0 ? negative : positive}`;
+}
+
+<p>
+  <a
+    href=`/tool/tides${$global.url.search}`
+    onClick(e, link) {
+      link.search = location.search;
+    }
+  >
+    ← All styles
+  </a>
+</p>
+<div class="poster-page">
+  <svg class="poster" viewBox="0 0 600 800">
+    <rect width=600 height=800 fill="white"/>
+    <svg
+      x=60
+      y=60
+      width=480
+      height=480
+      viewBox=input.viewBox
+      stroke="black"
+      stroke-width=input.line
+    >
+      <${input.content}/>
+    </svg>
+    <text x=300 y=640 font-size=28>${input.name}</text>
+    <text x=300 y=675 font-size=14>
+      ${degrees(input.lat, "N", "S")}, ${degrees(input.lon, "E", "W")}
+    </text>
+    <text x=300 y=740 font-size=18>${input.year}</text>
+  </svg>
+  <div class="controls">
+    <h1>${input.title}</h1>
+    <${input.controls}/>
+  </div>
+</div>
+
+<style>
+  body {
+    max-width: 64rem;
+    padding: 0 1rem;
+    margin: auto;
+  }
+
+  .poster-page {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .poster {
+    height: min(85vh, 130vw);
+    max-width: 100%;
+    fill: none;
+    box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.3);
+
+    text {
+      fill: black;
+      font-family: Georgia, serif;
+      text-anchor: middle;
+    }
+  }
+
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 16rem;
+
+    h1 {
+      margin: 0;
+    }
+
+    label {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+
+      span {
+        width: 4rem;
+      }
+
+      input {
+        flex: 1;
+      }
+    }
+  }
+</style>

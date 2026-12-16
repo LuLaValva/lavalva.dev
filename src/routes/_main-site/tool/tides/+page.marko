@@ -1,4 +1,14 @@
-import { readSettings, styles } from "./layouts";
+import { RINGS, rings } from "./rings/rings";
+import { ROWS, rows } from "./rows/rows";
+import { SPIRAL, spiral } from "./spiral/spiral";
+
+static function setting(
+  params: URLSearchParams,
+  key: string,
+  fallback: number,
+) {
+  return parseFloat(params.get(key)!) || fallback;
+}
 
 <const/{ q, year, found }=$global.data>
 <const/params=$global.url.searchParams>
@@ -38,15 +48,45 @@ import { readSettings, styles } from "./layouts";
         </for>
       </p>
     </if>
+    <const/cards=[
+      {
+        key: "rows",
+        name: "Rows",
+        viewBox: "0 0 600 480",
+        paths: rows(found.tide, setting(params, "rows.height", ROWS.height)),
+      },
+      {
+        key: "rings",
+        name: "Rings",
+        viewBox: "0 0 600 600",
+        paths: rings(
+          found.tide,
+          setting(params, "rings.height", RINGS.height),
+          setting(params, "rings.hole", RINGS.hole),
+        ),
+      },
+      {
+        key: "spiral",
+        name: "Spiral",
+        viewBox: "0 0 600 600",
+        paths: [
+          spiral(
+            found.tide,
+            setting(params, "spiral.turns", SPIRAL.turns),
+            setting(params, "spiral.height", SPIRAL.height),
+          ),
+        ],
+      },
+    ]>
     <div class="cards">
-      <for|key, style| in=styles>
-        <a class="card" href=`/tool/tides/${key}${$global.url.search}`>
-          <svg viewBox=style.viewBox>
-            <for|d| of=style.draw(found.tide, readSettings(key, params))>
+      <for|card| of=cards>
+        <a class="card" href=`/tool/tides/${card.key}${$global.url.search}`>
+          <svg viewBox=card.viewBox>
+            <for|d| of=card.paths>
               <path d=d/>
             </for>
           </svg>
-          ${style.name}
+          ${card.name}
         </a>
       </for>
     </div>

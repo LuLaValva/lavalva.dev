@@ -1,5 +1,5 @@
 import { createTidePredictor } from "@neaps/tide-predictor";
-import { STEP, type Tide } from "./layouts";
+import { STEP, type Tide } from "./chart";
 
 type Offsets = Parameters<
   ReturnType<typeof createTidePredictor>["getTimelinePrediction"]
