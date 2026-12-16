@@ -1,0 +1,67 @@
+import { MONTHS, type Place, SIZE, type Tide, dayTicks, trace } from "../chart";
+
+export interface Input {
+  tide: Tide;
+  place: Place;
+  line?: number;
+  months?: boolean;
+  days?: boolean;
+  times?: boolean;
+}
+
+<svg class="tide-chart" viewBox=`0 0 ${SIZE} ${SIZE}` stroke-width=input.line>
+  <for|d| of=trace(input.tide, input.place)>
+    <path d=d/>
+  </for>
+  <if=input.days>
+    <path class="days" d=dayTicks(input.tide, input.place)/>
+  </if>
+  <if=input.months>
+    <for|start, month| of=input.tide.months.slice(0, 12)>
+      <const/[x, y]=input.place(start, 0.5)>
+      <text class="month" x=x - 4 y=y>${MONTHS[month]}</text>
+    </for>
+  </if>
+  <if=input.times>
+    <for|extreme| of=input.tide.extremes>
+      <const/[x, y]=input.place(
+        extreme.time,
+        extreme.level,
+        extreme.high ? 2 : -2,
+      )>
+      <text class=extreme.high ? "high" : "low" x=x y=y>${extreme.label}</text>
+    </for>
+  </if>
+</svg>
+
+<style>
+  .tide-chart {
+    fill: none;
+    stroke: currentColor;
+
+    .days {
+      stroke-width: 0.5;
+    }
+
+    text {
+      fill: currentColor;
+      stroke: none;
+    }
+
+    .month {
+      font-size: 9px;
+      text-anchor: end;
+      dominant-baseline: middle;
+    }
+
+    .high,
+    .low {
+      font-size: 3px;
+      text-anchor: middle;
+    }
+
+    .low {
+      dominant-baseline: hanging;
+    }
+  }
+</style>

@@ -46,29 +46,8 @@ export async function search(query: string, limit = 8) {
     .map(({ station }) => station);
 }
 
-function predict(
-  { constituents, offsets }: Station,
-  start: number,
-  end: number,
-) {
-  return createTidePredictor(
-    constituents.map(([name, amplitude, phase]) => ({
-      name,
-      amplitude,
-      phase,
-    })),
-  )
-    .getTimelinePrediction({
-      start: new Date(start),
-      end: new Date(end),
-      timeFidelity: STEP / 1000,
-      offsets,
-    })
-    .map((p) => p.level);
-}
-
-function monthStart(year: number, month: number, timeZone: string) {
-  const utc = Date.UTC(year, month, 1);
+function midnight(year: number, month: number, day: number, timeZone: string) {
+  const utc = Date.UTC(year, month, day);
   const local = Date.parse(
     new Date(utc).toLocaleString("sv-SE", { timeZone }).replace(" ", "T") + "Z",
   );
@@ -76,14 +55,47 @@ function monthStart(year: number, month: number, timeZone: string) {
 }
 
 export function yearTide(station: Station, year: number): Tide {
+  const { constituents, offsets, timeZone } = station;
   const months = Array.from({ length: 13 }, (_, month) =>
-    monthStart(year, month, station.timeZone),
+    midnight(year, month, 1, timeZone),
   );
-  const levels = predict(station, months[0], months[12]);
+  const days = Array.from({ length: 366 }, (_, day) =>
+    midnight(year, 0, day + 1, timeZone),
+  ).filter((day) => day < months[12]);
+  const predictor = createTidePredictor(
+    constituents.map(([name, amplitude, phase]) => ({
+      name,
+      amplitude,
+      phase,
+    })),
+  );
+  const span = {
+    start: new Date(months[0]),
+    end: new Date(months[12]),
+    offsets,
+  };
+  const levels = predictor
+    .getTimelinePrediction({ ...span, timeFidelity: STEP / 1000 })
+    .map((p) => p.level);
   const low = Math.min(...levels);
   const range = Math.max(...levels) - low;
+  const scale = (level: number) =>
+    Math.round(((level - low) / range) * 1000) / 1000;
+  const clock = new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
   return {
     months,
-    levels: levels.map((l) => Math.round(((l - low) / range) * 1000) / 1000),
+    days,
+    levels: levels.map(scale),
+    extremes: predictor.getExtremesPrediction(span).map((e) => ({
+      time: e.time.getTime(),
+      level: scale(e.level),
+      high: e.high,
+      label: clock.format(e.time),
+    })),
   };
 }

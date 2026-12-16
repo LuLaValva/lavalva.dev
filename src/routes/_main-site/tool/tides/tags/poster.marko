@@ -1,5 +1,5 @@
 import type { Found } from "../+middleware";
-import { SIZE, type Tide } from "../chart";
+import type { Tide } from "../chart";
 
 export interface Input {
   title: string;
@@ -24,8 +24,7 @@ static function degrees(value: number, positive: string, negative: string) {
           y=60
           width=480
           height=480
-          viewBox=`0 0 ${SIZE} ${SIZE}`
-          stroke="black"
+          color="black"
           stroke-width=input.line
         >
           <${input.content}(found.tide)/>

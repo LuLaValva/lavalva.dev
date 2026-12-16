@@ -2,13 +2,23 @@ import { ROWS, rows } from "./rows";
 
 <let-search/height=ROWS.height key="height"/>
 <let-search/line=ROWS.line key="line"/>
+<let-search/months=true key="months"/>
+<let-search/days=true key="days"/>
+<let-search/times=true key="times"/>
 
 <poster|tide| title="Rows" data=$global.data line=line>
-  <for|d| of=rows(tide, height)>
-    <path d=d/>
-  </for>
+  <chart
+    tide=tide
+    place=rows(tide, height)
+    months=months
+    days=days
+    times=times
+  />
   <@controls>
     <slider label="Height" min=0.1 max=4 step=0.1 value:=height/>
     <slider label="Line" min=0.25 max=6 step=0.25 value:=line/>
+    <toggle label="Months" checked:=months/>
+    <toggle label="Days" checked:=days/>
+    <toggle label="Times" checked:=times/>
   </@controls>
 </poster>

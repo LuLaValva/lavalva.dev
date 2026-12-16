@@ -3,14 +3,24 @@ import { RINGS, rings } from "./rings";
 <let-search/height=RINGS.height key="height"/>
 <let-search/hole=RINGS.hole key="hole"/>
 <let-search/line=RINGS.line key="line"/>
+<let-search/months=true key="months"/>
+<let-search/days=true key="days"/>
+<let-search/times=false key="times"/>
 
 <poster|tide| title="Rings" data=$global.data line=line>
-  <for|d| of=rings(tide, height, hole)>
-    <path d=d/>
-  </for>
+  <chart
+    tide=tide
+    place=rings(tide, height, hole)
+    months=months
+    days=days
+    times=times
+  />
   <@controls>
     <slider label="Height" min=0.1 max=4 step=0.1 value:=height/>
     <slider label="Hole" min=0 max=0.9 step=0.05 value:=hole/>
     <slider label="Line" min=0.25 max=6 step=0.25 value:=line/>
+    <toggle label="Months" checked:=months/>
+    <toggle label="Days" checked:=days/>
+    <toggle label="Times" checked:=times/>
   </@controls>
 </poster>

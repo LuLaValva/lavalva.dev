@@ -3,12 +3,24 @@ import { SPIRAL, spiral } from "./spiral";
 <let-search/turns=SPIRAL.turns key="turns"/>
 <let-search/height=SPIRAL.height key="height"/>
 <let-search/line=SPIRAL.line key="line"/>
+<let-search/months=true key="months"/>
+<let-search/days=true key="days"/>
+<let-search/times=false key="times"/>
 
 <poster|tide| title="Spiral" data=$global.data line=line>
-  <path d=spiral(tide, turns, height)/>
+  <chart
+    tide=tide
+    place=spiral(tide, turns, height)
+    months=months
+    days=days
+    times=times
+  />
   <@controls>
     <slider label="Turns" min=1 max=52 step=1 value:=turns/>
     <slider label="Height" min=0.1 max=4 step=0.1 value:=height/>
     <slider label="Line" min=0.25 max=6 step=0.25 value:=line/>
+    <toggle label="Months" checked:=months/>
+    <toggle label="Days" checked:=days/>
+    <toggle label="Times" checked:=times/>
   </@controls>
 </poster>
