@@ -1,12 +1,4 @@
-import {
-  type Layout,
-  SIZE,
-  type Tide,
-  digital,
-  hands,
-  levelAt,
-  trace,
-} from "../chart";
+import { type Layout, SIZE, type Tide, digital, hands, trace } from "../chart";
 
 export interface Input {
   tide: Tide;
@@ -18,56 +10,53 @@ export interface Input {
   clock?: string;
 }
 
-static const LETTERS = "JFMAMJJASOND";
+static const LETTERS = [..."JFMAMJJASOND"];
 static const DIAL = [1, 5, 10, 15, 20, 25, 30];
 
 <const/{ tide, layout }=input>
-<const/dial=layout.dial>
-<const/extremes=tide.extremes.filter(
-  (e) =>
-    input.times === "all" ||
-    (input.times === "highs" && e.high) ||
-    (input.times === "lows" && !e.high),
+<const/paths=trace(tide, layout)>
+<const/letters=LETTERS.map((letter, month) => ({
+  letter,
+  point: layout.month(month),
+}))>
+<const/dial=(
+  layout.dial ? DIAL.map((day) => ({ day, point: layout.dial!(day) })) : []
 )>
-<const/mark=(e: Tide["extremes"][number]) =>
-  layout.place(e.time, e.level + (e.high ? 0.35 : -0.35))>
+<const/marks=tide.extremes.map((e) => ({
+  high: e.high,
+  clock: e.clock,
+  point: layout.place(e.time, e.level + (e.high ? 0.35 : -0.35)),
+}))>
+<const/shown=marks.filter(
+  (mark) =>
+    input.times === "all" ||
+    (input.times === "highs" && mark.high) ||
+    (input.times === "lows" && !mark.high),
+)>
 
 <svg class="tide-chart" viewBox=`0 0 ${SIZE} ${SIZE}` stroke-width=input.line>
-  <for|d| of=trace(tide, layout)>
+  <for|d| of=paths>
     <path d=d/>
   </for>
   <if=input.days>
-    <if=dial>
-      <for|day| of=DIAL>
-        <const/[x, y]=dial(day)>
-        <text class="dial" x=x y=y>${day}</text>
-      </for>
-    </if>
-    <else>
-      <for|day, i| of=tide.days>
-        <if=(tide.weekday + i) % 7 === 1>
-          <const/[cx, cy]=layout.place(day, levelAt(tide, day))>
-          <circle class="week" cx=cx cy=cy r=1.6/>
-        </if>
-      </for>
-    </else>
+    <for|{ day, point: [x, y] }| of=dial>
+      <text class="dial" x=x y=y>${day}</text>
+    </for>
   </if>
   <if=input.months>
-    <for|letter, month| of=[...LETTERS]>
-      <const/[x, y]=layout.month(month)>
+    <for|{ letter, point: [x, y] }| of=letters>
       <text class="month" x=x y=y>${letter}</text>
     </for>
   </if>
   <if=input.clock === "digital">
-    <for|e| of=extremes>
-      <const/[x, y]=mark(e)>
-      <text class="time" x=x y=y>${digital(e.clock)}</text>
+    <for|{ clock, point: [x, y] }| of=shown>
+      <text class="time" x=x y=y>${digital(clock)}</text>
     </for>
   </if>
   <else>
     <path
       class="hands"
-      d=extremes.map((e) => hands(mark(e), e.clock)).join("")
+      d=shown.map((mark) => hands(mark.point, mark.clock)).join("")
     />
   </else>
 </svg>
@@ -95,11 +84,6 @@ static const DIAL = [1, 5, 10, 15, 20, 25, 30];
 
     .time {
       font-size: 3px;
-    }
-
-    .week {
-      fill: currentColor;
-      stroke: none;
     }
 
     .hands {

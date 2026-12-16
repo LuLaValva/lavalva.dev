@@ -8,7 +8,6 @@ export type Extreme = {
 export type Tide = {
   months: number[];
   days: number[];
-  weekday: number;
   levels: number[];
   extremes: Extreme[];
 };
@@ -31,10 +30,6 @@ export function monthIndex(months: number[], time: number) {
       months.findLastIndex((start) => start <= time),
     ),
   );
-}
-
-export function levelAt({ months, levels }: Tide, time: number) {
-  return levels[Math.round((time - months[0]) / STEP)] ?? 0.5;
 }
 
 export function polar(center: number, radius: number, turn: number): Point {

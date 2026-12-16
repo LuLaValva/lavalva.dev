@@ -40,7 +40,11 @@ import { SPIRAL, spiral } from "./spiral/spiral";
       </p>
     </if>
     <const/cards=[
-      { key: "rows", name: "Rows", layout: rows(found.tide, ROWS.height) },
+      {
+        key: "rows",
+        name: "Rows",
+        layout: rows(found.tide, ROWS.height, ROWS.gap),
+      },
       {
         key: "rings",
         name: "Rings",
@@ -49,7 +53,7 @@ import { SPIRAL, spiral } from "./spiral/spiral";
       {
         key: "spiral",
         name: "Spiral",
-        layout: spiral(found.tide, SPIRAL.turns, SPIRAL.height, SPIRAL.core),
+        layout: spiral(found.tide, SPIRAL.length, SPIRAL.height, SPIRAL.core),
       },
     ]>
     <div class="cards">

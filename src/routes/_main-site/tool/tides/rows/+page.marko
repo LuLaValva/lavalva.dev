@@ -1,6 +1,7 @@
 import { ROWS, rows } from "./rows";
 
 <let-search/height=ROWS.height key="height"/>
+<let-search/gap=ROWS.gap key="gap"/>
 <let-search/line=ROWS.line key="line"/>
 <let-search/months=true key="months"/>
 <let-search/days=true key="days"/>
@@ -10,14 +11,15 @@ import { ROWS, rows } from "./rows";
 <poster|tide| title="Rows" data=$global.data line=line>
   <chart
     tide=tide
-    layout=rows(tide, height)
+    layout=rows(tide, height, gap)
     months=months
     days=days
     times=times
     clock=clock
   />
   <@controls>
-    <slider label="Height" min=0.1 max=4 step=0.1 value:=height/>
+    <slider label="Height" min=0.1 max=2 step=0.05 value:=height/>
+    <slider label="Gap" min=0 max=1 step=0.05 value:=gap/>
     <slider label="Line" min=0.25 max=6 step=0.25 value:=line/>
     <toggle label="Months" checked:=months/>
     <toggle label="Days" checked:=days/>
