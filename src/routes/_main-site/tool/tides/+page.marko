@@ -49,7 +49,7 @@ static async function find(
       type="search"
       name="q"
       placeholder="Town or harbor"
-      value=q || station?.name
+      value=station?.name ?? q
     >
     <input type="number" name="year" aria-label="Year" value=year>
     <input type="hidden" name="lat" value=station?.lat ?? lat>
