@@ -1,0 +1,110 @@
+import { readSettings, styles, writeSettings } from "../layouts";
+
+static function degrees(value: number, positive: string, negative: string) {
+  return `${Math.abs(value).toFixed(3)}° ${value < 0 ? negative : positive}`;
+}
+
+<const/{ year, found }=$global.data>
+<const/key=$global.params.style>
+<const/style=styles[key]>
+<let/settings=readSettings(key, $global.url.searchParams)>
+<const/search=writeSettings(key, settings, $global.url.searchParams)>
+
+<script>history.replaceState(null, "", `?${search}`);</script>
+
+<p><a href=`/tool/tides?${search}`>← All styles</a></p>
+<await|found|=found>
+  <if=found>
+    <div class="poster-page">
+      <svg class="poster" viewBox="0 0 600 800">
+        <rect width=600 height=800 fill="white"/>
+        <svg
+          x=60
+          y=60
+          width=480
+          height=480
+          viewBox=style.viewBox
+          stroke="black"
+          stroke-width=settings.line
+        >
+          <for|d| of=style.draw(found.tide, settings)>
+            <path d=d/>
+          </for>
+        </svg>
+        <text x=300 y=640 font-size=28>${found.name}</text>
+        <text x=300 y=675 font-size=14>
+          ${degrees(found.lat, "N", "S")}, ${degrees(found.lon, "E", "W")}
+        </text>
+        <text x=300 y=740 font-size=18>${year}</text>
+      </svg>
+      <div class="controls">
+        <h1>${style.name}</h1>
+        <for|name, slider| in=style.sliders>
+          <slider
+            ...slider
+            value=settings[name]
+            valueChange(value) {
+              settings = { ...settings, [name]: value };
+            }
+          />
+        </for>
+      </div>
+    </div>
+  </if>
+  <else>
+    <p>No tide station found.</p>
+  </else>
+</await>
+
+<style>
+  body {
+    max-width: 64rem;
+    padding: 0 1rem;
+    margin: auto;
+  }
+
+  .poster-page {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .poster {
+    height: min(85vh, 130vw);
+    max-width: 100%;
+    fill: none;
+    box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.3);
+
+    text {
+      fill: black;
+      font-family: Georgia, serif;
+      text-anchor: middle;
+    }
+  }
+
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 16rem;
+
+    h1 {
+      margin: 0;
+    }
+
+    label {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+
+      span {
+        width: 4rem;
+      }
+
+      input {
+        flex: 1;
+      }
+    }
+  }
+</style>

@@ -75,3 +75,83 @@ export function spiral(tide: Tide, turns: number, height: number, size = 600) {
     }),
   );
 }
+
+type Slider = {
+  label: string;
+  min: number;
+  max: number;
+  step: number;
+  value: number;
+};
+type Style = {
+  name: string;
+  viewBox: string;
+  sliders: Record<string, Slider>;
+  draw: (tide: Tide, settings: Record<string, number>) => string[];
+};
+
+const height: Slider = {
+  label: "Height",
+  min: 0.1,
+  max: 4,
+  step: 0.1,
+  value: 0.8,
+};
+const line: Slider = {
+  label: "Line",
+  min: 0.25,
+  max: 6,
+  step: 0.25,
+  value: 1.5,
+};
+
+export const styles: Record<string, Style> = {
+  rows: {
+    name: "Rows",
+    viewBox: "0 0 600 480",
+    sliders: { height, line },
+    draw: (tide, s) => rows(tide, s.height),
+  },
+  rings: {
+    name: "Rings",
+    viewBox: "0 0 600 600",
+    sliders: {
+      height,
+      hole: { label: "Hole", min: 0, max: 0.9, step: 0.05, value: 0.3 },
+      line,
+    },
+    draw: (tide, s) => rings(tide, s.height, s.hole),
+  },
+  spiral: {
+    name: "Spiral",
+    viewBox: "0 0 600 600",
+    sliders: {
+      turns: { label: "Turns", min: 1, max: 52, step: 1, value: 12 },
+      height,
+      line,
+    },
+    draw: (tide, s) => [spiral(tide, s.turns, s.height)],
+  },
+};
+
+export function readSettings(key: string, params: URLSearchParams) {
+  return Object.fromEntries(
+    Object.entries(styles[key].sliders).map(([name, slider]) => [
+      name,
+      parseFloat(params.get(`${key}.${name}`)!) || slider.value,
+    ]),
+  );
+}
+
+export function writeSettings(
+  key: string,
+  settings: Record<string, number>,
+  params: URLSearchParams,
+) {
+  const next = new URLSearchParams(params);
+  for (const [name, slider] of Object.entries(styles[key].sliders)) {
+    if (settings[name] === slider.value) next.delete(`${key}.${name}`);
+    else next.set(`${key}.${name}`, `${settings[name]}`);
+  }
+  return next;
+}

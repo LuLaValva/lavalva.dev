@@ -1,24 +1,16 @@
-import { nearest, search, yearTide } from "./tide";
+import { readSettings, styles } from "./layouts";
 
-static async function find(params: URLSearchParams, q: string) {
-  if (params.has("lat")) {
-    return [await nearest(+params.get("lat")!, +params.get("lon")!)];
-  }
-  return search(q || "San Francisco (Golden Gate), CA");
-}
-
+<const/{ q, year, found }=$global.data>
 <const/params=$global.url.searchParams>
-<const/q=params.get("q") ?? "">
-<const/year=parseInt(params.get("year")!) || new Date().getFullYear()>
 
-<h1>Tides</h1>
-<await|[station, ...others]|=find(params, q)>
+<h1>Tide Graph Generator</h1>
+<await|found|=found>
   <form method="get">
     <input
       type="search"
       name="q"
       placeholder="Town or harbor"
-      value=station?.name ?? q
+      value=found?.name ?? q
     >
     <input type="number" name="year" aria-label="Year" value=year>
     <button>Go</button>
@@ -34,26 +26,33 @@ static async function find(params: URLSearchParams, q: string) {
     </button>
   </form>
 
-  <if=station>
-    <if=others.length>
-      <p>
-        Or:
-        <for|other, i| of=others>
-          ${i ? ", " : ""}<a href=`?${new URLSearchParams({ q: other.name, year: `${year}` })}`>${
-              other.name
-            }</a>
+  <if=found>
+    <if=found.others.length>
+      <p class="suggest">
+        Did you mean:
+        <for|other, i| of=found.others>
+          <if=i>${" "}·${" "}</if>
+          <a href=`?${new URLSearchParams({ q: other, year: `${year}` })}`>
+            ${other}
+          </a>
         </for>
       </p>
     </if>
-    <const/tide=yearTide(station, year)>
-    <div class="charts">
-      <rows-card tide=tide/>
-      <rings-card tide=tide/>
-      <spiral-card tide=tide/>
+    <div class="cards">
+      <for|key, style| in=styles>
+        <a class="card" href=`/tool/tides/${key}${$global.url.search}`>
+          <svg viewBox=style.viewBox>
+            <for|d| of=style.draw(found.tide, readSettings(key, params))>
+              <path d=d/>
+            </for>
+          </svg>
+          ${style.name}
+        </a>
+      </for>
     </div>
   </if>
   <else>
-    <p>No tide station matches “${q}”.</p>
+    <p class="suggest">No tide station matches “${q}”.</p>
   </else>
 </await>
 
@@ -61,48 +60,43 @@ static async function find(params: URLSearchParams, q: string) {
 
 <style>
   body {
-    max-width: 72rem;
+    max-width: 64rem;
     padding: 0 1rem;
     margin: auto;
   }
 
-  .charts {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
-    gap: 1rem;
+  h1,
+  form,
+  .suggest {
+    text-align: center;
   }
 
-  figure {
-    margin: 0;
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 2rem;
+    margin: 2rem 0;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    aspect-ratio: 1;
+    padding: 1rem;
+    border: 3px solid;
+    border-radius: 0.75rem;
+    color: inherit;
+    font-size: 1.25rem;
+    text-decoration: none;
 
     svg {
-      display: block;
+      flex: 1;
+      min-height: 0;
       width: 100%;
       fill: none;
       stroke: currentColor;
-    }
-
-    path {
-      vector-effect: non-scaling-stroke;
-    }
-
-    h2 {
-      font-size: 1rem;
-      margin: 0.5rem 0;
-    }
-
-    label {
-      display: flex;
-      gap: 0.5rem;
-      align-items: center;
-
-      span {
-        width: 4rem;
-      }
-
-      input {
-        flex: 1;
-      }
     }
   }
 </style>
