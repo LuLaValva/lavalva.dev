@@ -1,4 +1,5 @@
-import { monthPaths } from "./tide";
+import { type Station, nearest } from "./tide";
+client import { loadConstituents, monthPaths } from "./tide";
 
 static const WIDTH = 600;
 static const ROW = 40;
@@ -6,26 +7,54 @@ static const ROW = 40;
 <let/lat=37.8>
 <let/lon=-122.4>
 <let/year=new Date().getFullYear()>
-<const/paths=monthPaths(year, lat, lon, WIDTH, ROW)>
+<let/stations=null as Station[] | null>
+<let/paths=null as string[] | null>
+<const/station=stations && nearest(stations, lat, lon)>
+
+<script>
+  fetch("/tides/index.json")
+    .then((res) => res.json())
+    .then((list) => (stations = list));
+</script>
+
+<script>
+  if (!station) return;
+  paths = null;
+  loadConstituents(station[4]).then((constituents) => {
+    if (!$signal.aborted) {
+      paths = monthPaths(station, constituents, year, WIDTH, ROW);
+    }
+  });
+</script>
 
 <h1>Tides</h1>
 <p>
   <button onClick() {
     navigator.geolocation.getCurrentPosition((pos) => {
-      lat = Math.round(pos.coords.latitude * 100) / 100;
-      lon = Math.round(pos.coords.longitude * 100) / 100;
+      lat = pos.coords.latitude;
+      lon = pos.coords.longitude;
     });
   }>
     Use my location
   </button>
-  ${lat}, ${lon} · ${year}
+  <input
+    type="number"
+    aria-label="Year"
+    value=year
+    onChange(e, el) {
+      year = el.valueAsNumber;
+    }
+  >
 </p>
+<p>${station ? station[0] : "Loading stations…"}</p>
 
-<svg viewBox=`0 0 ${WIDTH} ${ROW * 12}` fill="none" stroke="currentColor">
-  <for|d| of=paths>
-    <path d=d/>
-  </for>
-</svg>
+<if=paths>
+  <svg viewBox=`0 0 ${WIDTH} ${ROW * 12}` fill="none" stroke="currentColor">
+    <for|d| of=paths>
+      <path d=d/>
+    </for>
+  </svg>
+</if>
 
 <home/>
 
