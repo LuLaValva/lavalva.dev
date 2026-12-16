@@ -1,4 +1,5 @@
 import { createTidePredictor } from "@neaps/tide-predictor";
+import { STEP, type Tide } from "./layouts";
 
 type Offsets = Parameters<
   ReturnType<typeof createTidePredictor>["getTimelinePrediction"]
@@ -12,8 +13,6 @@ export type Station = {
   constituents: [name: string, amplitude: number, phase: number][];
 };
 export type Point = { time: number; level: number };
-
-const DAY = 86400000;
 
 const loadStations = async () =>
   (await import("./stations.json")).default as Station[];
@@ -78,35 +77,17 @@ export function monthStart(year: number, month: number, timeZone: string) {
   return utc - (local - utc);
 }
 
-export function monthRows(
-  station: Station,
-  year: number,
-  width: number,
-  rowHeight: number,
-) {
-  const starts = Array.from({ length: 13 }, (_, month) =>
+export function yearTide(station: Station, year: number): Tide {
+  const months = Array.from({ length: 13 }, (_, month) =>
     monthStart(year, month, station.timeZone),
   );
-  const points = predict(station, starts[0], starts[12]);
-  const levels = points.map((p) => p.level);
+  const levels = predict(station, months[0], months[12], STEP / 60000).map(
+    (p) => p.level,
+  );
   const low = Math.min(...levels);
   const range = Math.max(...levels) - low;
-
-  return starts.slice(0, 12).map((start, month) => {
-    const tenths = points
-      .filter((p) => p.time >= start && p.time <= starts[month + 1])
-      .map((p) => [
-        Math.round(((p.time - start) / (31 * DAY)) * width * 10),
-        Math.round(
-          rowHeight * (month + 0.9 - (0.8 * (p.level - low)) / range) * 10,
-        ),
-      ]);
-    return tenths
-      .map(([x, y], i) => {
-        if (!i) return `M${x / 10} ${y / 10}`;
-        const [px, py] = tenths[i - 1];
-        return `l${(x - px) / 10} ${(y - py) / 10}`;
-      })
-      .join("");
-  });
+  return {
+    months,
+    levels: levels.map((l) => Math.round(((l - low) / range) * 1000) / 1000),
+  };
 }

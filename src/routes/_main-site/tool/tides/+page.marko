@@ -1,7 +1,4 @@
-import { monthRows, nearest, search } from "./tide";
-
-static const WIDTH = 600;
-static const ROW = 40;
+import { nearest, search, yearTide } from "./tide";
 
 static async function find(params: URLSearchParams, q: string) {
   if (params.has("lat")) {
@@ -48,11 +45,12 @@ static async function find(params: URLSearchParams, q: string) {
         </for>
       </p>
     </if>
-    <svg viewBox=`0 0 ${WIDTH} ${ROW * 12}` fill="none" stroke="currentColor">
-      <for|d| of=monthRows(station, year, WIDTH, ROW)>
-        <path d=d/>
-      </for>
-    </svg>
+    <const/tide=yearTide(station, year)>
+    <div class="charts">
+      <rows-card tide=tide/>
+      <rings-card tide=tide/>
+      <spiral-card tide=tide/>
+    </div>
   </if>
   <else>
     <p>No tide station matches “${q}”.</p>
@@ -63,8 +61,48 @@ static async function find(params: URLSearchParams, q: string) {
 
 <style>
   body {
-    max-width: 40rem;
+    max-width: 72rem;
     padding: 0 1rem;
     margin: auto;
+  }
+
+  .charts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+    gap: 1rem;
+  }
+
+  figure {
+    margin: 0;
+
+    svg {
+      display: block;
+      width: 100%;
+      fill: none;
+      stroke: currentColor;
+    }
+
+    path {
+      vector-effect: non-scaling-stroke;
+    }
+
+    h2 {
+      font-size: 1rem;
+      margin: 0.5rem 0;
+    }
+
+    label {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+
+      span {
+        width: 4rem;
+      }
+
+      input {
+        flex: 1;
+      }
+    }
   }
 </style>
