@@ -5,7 +5,7 @@ import { SPIRAL, spiral } from "./spiral";
 <let-search/core=SPIRAL.core key="core"/>
 <let-search/rotate=SPIRAL.rotate key="rotate"/>
 
-<poster|tide, marks| title="Spiral" data=$global.data dial=false>
+<poster|tide, marks| title="Spiral" data=$global.data round dial=false>
   <chart
     tide=tide
     layout=() => spiral(tide, length, height, core, rotate)

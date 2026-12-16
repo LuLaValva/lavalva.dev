@@ -13,7 +13,7 @@ export function rings(
 ): Layout {
   const gap = (OUTER * (1 - hole)) / 12;
   const radius = (month: number) => OUTER * hole + gap * (month + 0.5);
-  const turn = (days: number) => rotate + days / 32;
+  const turn = (days: number) => rotate + (days + 0.5) / 32;
   return {
     place(time, level) {
       const month = monthIndex(months, time);
@@ -23,7 +23,12 @@ export function rings(
         turn((time - months[month]) / DAY),
       );
     },
-    month: (month) => polar(CENTER, radius(month), turn(-0.5)),
-    dial: (day) => polar(CENTER, OUTER + 12, turn(day - 0.5)),
+    month: (month) => polar(CENTER, radius(month), rotate),
+    dial: (day) => polar(CENTER, OUTER + 12, turn(day - 1)),
+    guide: (day) => [
+      polar(CENTER, radius(0) - gap / 2, turn(day - 1)),
+      polar(CENTER, radius(11) + gap / 2, turn(day - 1)),
+    ],
+    center: [CENTER, CENTER],
   };
 }

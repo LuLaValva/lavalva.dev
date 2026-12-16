@@ -5,6 +5,7 @@ export interface Input {
   title: string;
   data: { year: number; search: string; found: Promise<Found> };
   dial?: boolean;
+  round?: boolean;
   shape: Marko.AttrTag<{ content: Marko.Body }>;
   content: Marko.Body<[Tide, Marks]>;
 }
@@ -33,17 +34,23 @@ static function degrees(value: number, positive: string, negative: string) {
 <let-search/background="#ffffff" key="background"/>
 <let-search/ink="#000000" key="ink"/>
 <let-search/line=1.5 key="line"/>
-<let-search/accent="#000000" key="accent"/>
+<let-search/facing="upright" key="facing"/>
 <let-search/months=true key="months"/>
 <let-search/monthStyle="letter" key="monthStyle"/>
 <let-search/monthSize=1 key="monthSize"/>
+<let-search/monthColor="#000000" key="monthColor"/>
 <let-search/days=true key="days"/>
 <let-search/dayEvery=5 key="dayEvery"/>
 <let-search/daySize=1 key="daySize"/>
+<let-search/guides=false key="guides"/>
+<let-search/dayColor="#000000" key="dayColor"/>
 <let-search/times="highs" key="times"/>
 <let-search/clock="analog" key="clock"/>
 <let-search/hours="24h" key="hours"/>
 <let-search/timeSize=1 key="timeSize"/>
+<let-search/handLength=1 key="handLength"/>
+<let-search/handWidth=0.4 key="handWidth"/>
+<let-search/timeColor="#000000" key="timeColor"/>
 <let-search/timeDistance=0.35 key="timeDistance"/>
 <let-search/text=true key="text"/>
 <let-search/heading="" key="heading"/>
@@ -64,20 +71,38 @@ static function degrees(value: number, positive: string, negative: string) {
 <const/textTop=edge + chart + (height - 2 * edge - chart - block) / 2>
 <const/marks={
   line,
+  radial: input.round && facing === "radial",
   months,
   monthStyle,
   monthSize,
   days: input.dial !== false && days,
   dayEvery,
   daySize,
+  guides,
   times,
   clock,
   hours,
   timeSize,
+  handLength,
+  handWidth,
   timeDistance,
 }>
 
-<p><a href=`/tool/tides${input.data.search}`>← All styles</a></p>
+<html-style>
+  @page {
+    size: ${WIDTH}px ${height}px;
+    margin: 0;
+  }
+
+  @media print {
+    html:root,
+    html:root body {
+      background: ${background};
+      print-color-adjust: exact;
+    }
+  }
+</html-style>
+<p class="back"><a href=`/tool/tides${input.data.search}`>← All styles</a></p>
 <await|found|=input.data.found>
   <if=found>
     <div class="poster-page">
@@ -88,7 +113,7 @@ static function degrees(value: number, positive: string, negative: string) {
           y=edge
           width=chart
           height=chart
-          style=`--ink:${ink};--accent:${accent};--paper:${background}`
+          style=`--ink:${ink};--paper:${background};--months:${monthColor};--days:${dayColor};--times:${timeColor}`
         >
           <${input.content}(found.tide, marks)/>
         </svg>
@@ -126,6 +151,9 @@ static function degrees(value: number, positive: string, negative: string) {
         </details>
         <details>
           <summary>Labels</summary>
+          <if=input.round>
+            <choice label="Facing" options=["upright", "radial"] value:=facing/>
+          </if>
           <toggle label="Months" checked:=months/>
           <if=months>
             <fieldset>
@@ -135,6 +163,7 @@ static function degrees(value: number, positive: string, negative: string) {
                 value:=monthStyle
               />
               <slider label="Size" min=0.5 max=3 step=0.1 value:=monthSize/>
+              <field type="color" label="Color" value:=monthColor/>
             </fieldset>
           </if>
           <if=input.dial !== false>
@@ -143,6 +172,8 @@ static function degrees(value: number, positive: string, negative: string) {
               <fieldset>
                 <slider label="Every" min=1 max=10 step=1 value:=dayEvery/>
                 <slider label="Size" min=0.5 max=3 step=0.1 value:=daySize/>
+                <toggle label="Guides" checked:=guides/>
+                <field type="color" label="Color" value:=dayColor/>
               </fieldset>
             </if>
           </if>
@@ -157,7 +188,25 @@ static function degrees(value: number, positive: string, negative: string) {
               <if=clock === "digital">
                 <choice label="Hours" options=["24h", "12h"] value:=hours/>
               </if>
-              <slider label="Size" min=0.5 max=4 step=0.1 value:=timeSize/>
+              <if=clock === "digital">
+                <slider label="Size" min=0.5 max=4 step=0.1 value:=timeSize/>
+              </if>
+              <else>
+                <slider
+                  label="Length"
+                  min=0.5
+                  max=4
+                  step=0.1
+                  value:=handLength
+                />
+                <slider
+                  label="Thickness"
+                  min=0.1
+                  max=2
+                  step=0.05
+                  value:=handWidth
+                />
+              </else>
               <slider
                 label="Distance"
                 min=0
@@ -165,9 +214,9 @@ static function degrees(value: number, positive: string, negative: string) {
                 step=0.05
                 value:=timeDistance
               />
+              <field type="color" label="Color" value:=timeColor/>
             </fieldset>
           </if>
-          <field type="color" label="Color" value:=accent/>
         </details>
         <details>
           <summary>Text</summary>
@@ -281,6 +330,25 @@ static function degrees(value: number, positive: string, negative: string) {
         flex: 1;
         min-width: 0;
       }
+    }
+  }
+  @media print {
+    body * {
+      visibility: hidden;
+    }
+
+    .poster,
+    .poster * {
+      visibility: visible;
+    }
+
+    .poster {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      box-shadow: none;
+      print-color-adjust: exact;
     }
   }
 </style>

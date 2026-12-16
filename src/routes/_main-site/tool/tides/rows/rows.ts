@@ -20,6 +20,10 @@ export function rows({ months }: Tide, height: number, gap: number): Layout {
       ];
     },
     month: (month) => [LEFT / 2, y(month)],
-    dial: (day) => [x(day - 0.5), first - unit * (height / 2 + 0.35)],
+    dial: (day) => [x(day - 1), first - unit * (height / 2 + 0.35)],
+    guide: (day) => [
+      [x(day - 1), first - (unit * height) / 2],
+      [x(day - 1), y(11) + (unit * height) / 2],
+    ],
   };
 }

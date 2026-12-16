@@ -15,21 +15,27 @@ export type Layout = {
   place: (time: number, level: number) => Point;
   month: (month: number) => Point;
   dial?: (day: number) => Point;
+  guide?: (day: number) => [Point, Point];
+  center?: Point;
   continuous?: boolean;
 };
 
 export type Marks = {
   line?: number;
+  radial?: boolean;
   months?: boolean;
   monthStyle?: string;
   monthSize?: number;
   days?: boolean;
   dayEvery?: number;
   daySize?: number;
+  guides?: boolean;
   times?: string;
   clock?: string;
   hours?: string;
   timeSize?: number;
+  handLength?: number;
+  handWidth?: number;
   timeDistance?: number;
 };
 
@@ -79,12 +85,22 @@ export function trace({ months, levels }: Tide, layout: Layout) {
   });
 }
 
-export function hands([x, y]: Point, clock: number, size: number) {
+export function hands(
+  [x, y]: Point,
+  clock: number,
+  length: number,
+  tilt: number,
+) {
   const hand = (turn: number, length: number) => {
-    const [hx, hy] = polar(0, length, turn);
+    const [hx, hy] = polar(0, length, turn + tilt);
     return `M${x.toFixed(1)} ${y.toFixed(1)}l${hx.toFixed(1)} ${hy.toFixed(1)}`;
   };
-  return hand(clock / 720, 1.6 * size) + hand(clock / 60, 2.6 * size);
+  return hand(clock / 720, 1.6 * length) + hand(clock / 60, 2.6 * length);
+}
+
+export function tilt([x, y]: Point, center?: Point) {
+  if (!center) return 0;
+  return Math.atan2(y - center[1], x - center[0]) / (2 * Math.PI) + 0.25;
 }
 
 export function digital(clock: number, hours: string) {

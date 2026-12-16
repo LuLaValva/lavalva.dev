@@ -1,10 +1,12 @@
 import {
   type Layout,
   type Marks,
+  type Point,
   SIZE,
   type Tide,
   digital,
   hands,
+  tilt,
   trace,
 } from "../chart";
 
@@ -15,14 +17,22 @@ export interface Input extends Marks {
 
 static const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
 
+static function rotate(point: Point, turn: number) {
+  return turn
+    ? `rotate(${(turn * 360).toFixed(1)} ${point.join(" ")})`
+    : undefined;
+}
+
 <const/{ tide }=input>
 <const/paths=trace(tide, input.layout())>
+<const/center=input.layout().center>
 <const/monthPoints=Array.from({ length: 12 }, (_, month) =>
   input.layout().month(month),
 )>
-<const/dialPoints=(() => {
-  const { dial } = input.layout();
-  return dial ? DAYS.map((day) => ({ day, point: dial(day) })) : [];
+<const/dayPoints=(() => {
+  const { dial, guide } = input.layout();
+  if (!dial || !guide) return [];
+  return DAYS.map((day) => ({ day, point: dial(day), guide: guide(day) }));
 })()>
 <const/marks=(() => {
   const { place } = input.layout();
@@ -34,36 +44,67 @@ static const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
   }));
 })()>
 <const/every=input.dayEvery ?? 5>
-<const/dial=dialPoints.filter(({ day }) => day === 1 || day % every === 0)>
+<const/days=dayPoints.filter(({ day }) => day === 1 || day % every === 0)>
 <const/shown=marks.filter(
   (mark) =>
     input.times === "all" ||
     (input.times === "highs" && mark.high) ||
     (input.times === "lows" && !mark.high),
 )>
-<const/timeSize=input.timeSize ?? 1>
+<const/turn=(point: Point) => (input.radial ? tilt(point, center) : 0)>
 
 <svg class="tide-chart" viewBox=`0 0 ${SIZE} ${SIZE}` stroke-width=input.line>
+  <if=input.days && input.guides>
+    <path
+      class="guides"
+      d=(
+        days
+          .map(
+            ({ guide: [[x1, y1], [x2, y2]] }) =>
+              `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`,
+          )
+          .join("")
+      )
+    />
+  </if>
   <for|d| of=paths>
     <path d=d/>
   </for>
   <if=input.days>
-    <for|{ day, point: [x, y] }| of=dial>
-      <text class="dial" x=x y=y font-size=8 * (input.daySize ?? 1)>
+    <for|{ day, point }| of=days>
+      <text
+        class="dial"
+        x=point[0]
+        y=point[1]
+        font-size=8 * (input.daySize ?? 1)
+        transform=rotate(point, turn(point))
+      >
         ${day}
       </text>
     </for>
   </if>
   <if=input.months>
-    <for|[x, y], month| of=monthPoints>
-      <text class="month" x=x y=y font-size=8 * (input.monthSize ?? 1)>
+    <for|point, month| of=monthPoints>
+      <text
+        class="month"
+        x=point[0]
+        y=point[1]
+        font-size=8 * (input.monthSize ?? 1)
+        transform=rotate(point, turn(point))
+      >
         ${input.monthStyle === "number" ? month + 1 : "JFMAMJJASOND"[month]}
       </text>
     </for>
   </if>
   <if=input.clock === "digital">
-    <for|{ clock, point: [x, y] }| of=shown>
-      <text class="time" x=x y=y font-size=3 * timeSize>
+    <for|{ clock, point }| of=shown>
+      <text
+        class="time"
+        x=point[0]
+        y=point[1]
+        font-size=3 * (input.timeSize ?? 1)
+        transform=rotate(point, turn(point))
+      >
         ${digital(clock, input.hours ?? "24h")}
       </text>
     </for>
@@ -71,8 +112,19 @@ static const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
   <else>
     <path
       class="hands"
-      stroke-width=0.4 * timeSize
-      d=shown.map((mark) => hands(mark.point, mark.clock, timeSize)).join("")
+      stroke-width=input.handWidth ?? 0.4
+      d=(
+        shown
+          .map((mark) =>
+            hands(
+              mark.point,
+              mark.clock,
+              input.handLength ?? 1,
+              turn(mark.point),
+            ),
+          )
+          .join("")
+      )
     />
   </else>
 </svg>
@@ -85,7 +137,6 @@ static const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
     stroke-linecap: round;
 
     text {
-      fill: var(--accent, currentColor);
       stroke: none;
       text-anchor: middle;
       dominant-baseline: central;
@@ -98,8 +149,26 @@ static const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
       stroke-width: 3px;
     }
 
+    .month {
+      fill: var(--months, currentColor);
+    }
+
+    .dial {
+      fill: var(--days, currentColor);
+    }
+
+    .guides {
+      stroke: var(--days, currentColor);
+      stroke-width: 0.3;
+      opacity: 0.5;
+    }
+
+    .time {
+      fill: var(--times, currentColor);
+    }
+
     .hands {
-      stroke: var(--accent, currentColor);
+      stroke: var(--times, currentColor);
     }
   }
 </style>
