@@ -31,12 +31,12 @@ declare module "@marko/run" {
 		"/game": [L1, P12];
 		"/tool": [L1, P13];
 		"/tool/gif": [L1, P14];
-		"/tool/tides": [M2, L1, P15];
-		"/tool/tides/rings": [M2, L1, P16];
-		"/tool/tides/rows": [M2, L1, P17];
-		"/tool/tides/spiral": [M2, L1, P18];
-		"/game/444dle": [L4, P19];
-		"/game/reduce": [L5, P20];
+		"/tool/tides": [M2, L1, L4, P15];
+		"/tool/tides/rings": [M2, L1, L4, P16];
+		"/tool/tides/rows": [M2, L1, L4, P17];
+		"/tool/tides/spiral": [M2, L1, L4, P18];
+		"/game/444dle": [L5, P19];
+		"/game/reduce": [L6, P20];
 	}> {}
 }
 
@@ -323,12 +323,48 @@ declare module "../src/routes/_main-site/blog/+layout.marko" {
   }
 }
 
-type L4 = $.Template<"L4", typeof import("../src/routes/game/444dle/+layout.marko")>;
-declare module "../src/routes/game/444dle/+layout.marko" {
+type L4 = $.Template<"L4", typeof import("../src/routes/_main-site/tool/tides/+layout.marko")>;
+declare module "../src/routes/_main-site/tool/tides/+layout.marko" {
   interface Input extends $.LayoutInput<L4> {}
   const Run: $.Namespace<L4>;
   namespace Run {
     type Context = $.ContextForFile<L4> & Marko.Global;
+  }
+
+  /** @deprecated use `Run` namespace instead */
+  namespace MarkoRun {
+    export { NotHandled, NotMatched, GetPaths, PostPaths, GetablePath, GetableHref, PostablePath, PostableHref, Platform };
+    /** @deprecated use the `Run` namespace instead */
+    export type Route = $.Routes["/tool/tides" | "/tool/tides/rings" | "/tool/tides/rows" | "/tool/tides/spiral"];
+    /** @deprecated use `Run.Context` instead */
+    export type Context = Run.Context;
+    /** @deprecated define handlers with `Run.GET(...)`, `Run.POST(...)`, etc. instead */
+    export type Handler = $.HandlerLike<Route>;
+    /** @deprecated define handlers with `Run.GET(...)` instead */
+    export type GET = $.HandlerLike<Route, "GET">;
+    /** @deprecated define handlers with `Run.HEAD(...)` instead */
+    export type HEAD = $.HandlerLike<Route, "HEAD">;
+    /** @deprecated define handlers with `Run.POST(...)` instead */
+    export type POST = $.HandlerLike<Route, "POST">;
+    /** @deprecated define handlers with `Run.PUT(...)` instead */
+    export type PUT = $.HandlerLike<Route, "PUT">;
+    /** @deprecated define handlers with `Run.DELETE(...)` instead */
+    export type DELETE = $.HandlerLike<Route, "DELETE">;
+    /** @deprecated define handlers with `Run.PATCH(...)` instead */
+    export type PATCH = $.HandlerLike<Route, "PATCH">;
+    /** @deprecated define handlers with `Run.OPTIONS(...)` instead */
+    export type OPTIONS = $.HandlerLike<Route, "OPTIONS">;
+    /** @deprecated define handlers with `Run.QUERY(...)` instead */
+    export type QUERY = $.HandlerLike<Route, "QUERY">;
+  }
+}
+
+type L5 = $.Template<"L5", typeof import("../src/routes/game/444dle/+layout.marko")>;
+declare module "../src/routes/game/444dle/+layout.marko" {
+  interface Input extends $.LayoutInput<L5> {}
+  const Run: $.Namespace<L5>;
+  namespace Run {
+    type Context = $.ContextForFile<L5> & Marko.Global;
   }
 
   /** @deprecated use `Run` namespace instead */
@@ -359,12 +395,12 @@ declare module "../src/routes/game/444dle/+layout.marko" {
   }
 }
 
-type L5 = $.Template<"L5", typeof import("../src/routes/game/reduce/+layout.marko")>;
+type L6 = $.Template<"L6", typeof import("../src/routes/game/reduce/+layout.marko")>;
 declare module "../src/routes/game/reduce/+layout.marko" {
-  interface Input extends $.LayoutInput<L5> {}
-  const Run: $.Namespace<L5>;
+  interface Input extends $.LayoutInput<L6> {}
+  const Run: $.Namespace<L6>;
   namespace Run {
-    type Context = $.ContextForFile<L5> & Marko.Global;
+    type Context = $.ContextForFile<L6> & Marko.Global;
   }
 
   /** @deprecated use `Run` namespace instead */

@@ -14,6 +14,8 @@ async function find(params: URLSearchParams, q: string, year: number) {
   };
 }
 
+export type Found = Awaited<ReturnType<typeof find>>;
+
 export default Run.ALL((ctx, next) => {
   const params = ctx.url.searchParams;
   const q = params.get("q") ?? "";

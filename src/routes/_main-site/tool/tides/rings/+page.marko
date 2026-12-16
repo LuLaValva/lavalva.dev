@@ -4,28 +4,13 @@ import { RINGS, rings } from "./rings";
 <let-search/hole=`${RINGS.hole}` key="rings.hole"/>
 <let-search/line=`${RINGS.line}` key="rings.line"/>
 
-<await|found|=$global.data.found>
-  <if=found>
-    <poster
-      title="Rings"
-      viewBox="0 0 600 600"
-      line=line
-      name=found.name
-      lat=found.lat
-      lon=found.lon
-      year=$global.data.year
-    >
-      <for|d| of=rings(found.tide, +height, +hole)>
-        <path d=d/>
-      </for>
-      <@controls>
-        <slider label="Height" min=0.1 max=4 step=0.1 value:=height/>
-        <slider label="Hole" min=0 max=0.9 step=0.05 value:=hole/>
-        <slider label="Line" min=0.25 max=6 step=0.25 value:=line/>
-      </@controls>
-    </poster>
-  </if>
-  <else>
-    <p>No tide station found.</p>
-  </else>
-</await>
+<poster|tide| title="Rings" data=$global.data viewBox="0 0 600 600" line=line>
+  <for|d| of=rings(tide, +height, +hole)>
+    <path d=d/>
+  </for>
+  <@controls>
+    <slider label="Height" min=0.1 max=4 step=0.1 value:=height/>
+    <slider label="Hole" min=0 max=0.9 step=0.05 value:=hole/>
+    <slider label="Line" min=0.25 max=6 step=0.25 value:=line/>
+  </@controls>
+</poster>

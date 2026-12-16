@@ -1,13 +1,13 @@
+import type { Found } from "../+middleware";
+import type { Tide } from "../chart";
+
 export interface Input {
   title: string;
+  data: { year: number; found: Promise<Found> };
   viewBox: string;
   line: string;
-  name: string;
-  lat: number;
-  lon: number;
-  year: number;
   controls: Marko.AttrTag<{ content: Marko.Body }>;
-  content: Marko.Body;
+  content: Marko.Body<[Tide]>;
 }
 
 static function degrees(value: number, positive: string, negative: string) {
@@ -24,39 +24,40 @@ static function degrees(value: number, positive: string, negative: string) {
     ← All styles
   </a>
 </p>
-<div class="poster-page">
-  <svg class="poster" viewBox="0 0 600 800">
-    <rect width=600 height=800 fill="white"/>
-    <svg
-      x=60
-      y=60
-      width=480
-      height=480
-      viewBox=input.viewBox
-      stroke="black"
-      stroke-width=input.line
-    >
-      <${input.content}/>
-    </svg>
-    <text x=300 y=640 font-size=28>${input.name}</text>
-    <text x=300 y=675 font-size=14>
-      ${degrees(input.lat, "N", "S")}, ${degrees(input.lon, "E", "W")}
-    </text>
-    <text x=300 y=740 font-size=18>${input.year}</text>
-  </svg>
-  <div class="controls">
-    <h1>${input.title}</h1>
-    <${input.controls}/>
-  </div>
-</div>
+<await|found|=input.data.found>
+  <if=found>
+    <div class="poster-page">
+      <svg class="poster" viewBox="0 0 600 800">
+        <rect width=600 height=800 fill="white"/>
+        <svg
+          x=60
+          y=60
+          width=480
+          height=480
+          viewBox=input.viewBox
+          stroke="black"
+          stroke-width=input.line
+        >
+          <${input.content}(found.tide)/>
+        </svg>
+        <text x=300 y=640 font-size=28>${found.name}</text>
+        <text x=300 y=675 font-size=14>
+          ${degrees(found.lat, "N", "S")}, ${degrees(found.lon, "E", "W")}
+        </text>
+        <text x=300 y=740 font-size=18>${input.data.year}</text>
+      </svg>
+      <div class="controls">
+        <h1>${input.title}</h1>
+        <${input.controls}/>
+      </div>
+    </div>
+  </if>
+  <else>
+    <p>No tide station found.</p>
+  </else>
+</await>
 
 <style>
-  body {
-    max-width: 64rem;
-    padding: 0 1rem;
-    margin: auto;
-  }
-
   .poster-page {
     display: flex;
     flex-wrap: wrap;
