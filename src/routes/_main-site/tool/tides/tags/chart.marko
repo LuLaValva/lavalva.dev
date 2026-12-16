@@ -51,7 +51,8 @@ static function rotate(point: Point, turn: number) {
     (input.times === "highs" && mark.high) ||
     (input.times === "lows" && !mark.high),
 )>
-<const/turn=(point: Point) => (input.radial ? tilt(point, center) : 0)>
+<const/turn=(point: Point, facing?: string) =>
+  facing === "radial" ? tilt(point, center) : 0>
 
 <svg class="tide-chart" viewBox=`0 0 ${SIZE} ${SIZE}` stroke-width=input.line>
   <if=input.days && input.guides>
@@ -77,7 +78,7 @@ static function rotate(point: Point, turn: number) {
         x=point[0]
         y=point[1]
         font-size=8 * (input.daySize ?? 1)
-        transform=rotate(point, turn(point))
+        transform=rotate(point, turn(point, input.dayFacing))
       >
         ${day}
       </text>
@@ -90,7 +91,7 @@ static function rotate(point: Point, turn: number) {
         x=point[0]
         y=point[1]
         font-size=8 * (input.monthSize ?? 1)
-        transform=rotate(point, turn(point))
+        transform=rotate(point, turn(point, input.monthFacing))
       >
         ${input.monthStyle === "number" ? month + 1 : "JFMAMJJASOND"[month]}
       </text>
@@ -103,7 +104,7 @@ static function rotate(point: Point, turn: number) {
         x=point[0]
         y=point[1]
         font-size=3 * (input.timeSize ?? 1)
-        transform=rotate(point, turn(point))
+        transform=rotate(point, turn(point, input.timeFacing))
       >
         ${digital(clock, input.hours ?? "24h")}
       </text>
@@ -120,7 +121,7 @@ static function rotate(point: Point, turn: number) {
               mark.point,
               mark.clock,
               input.handLength ?? 1,
-              turn(mark.point),
+              turn(mark.point, input.timeFacing),
             ),
           )
           .join("")

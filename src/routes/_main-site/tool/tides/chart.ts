@@ -22,7 +22,9 @@ export type Layout = {
 
 export type Marks = {
   line?: number;
-  radial?: boolean;
+  monthFacing?: string;
+  dayFacing?: string;
+  timeFacing?: string;
   months?: boolean;
   monthStyle?: string;
   monthSize?: number;

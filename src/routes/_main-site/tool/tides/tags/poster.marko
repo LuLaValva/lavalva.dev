@@ -34,7 +34,9 @@ static function degrees(value: number, positive: string, negative: string) {
 <let-search/background="#ffffff" key="background"/>
 <let-search/ink="#000000" key="ink"/>
 <let-search/line=1.5 key="line"/>
-<let-search/facing="upright" key="facing"/>
+<let-search/monthFacing="upright" key="monthFacing"/>
+<let-search/dayFacing="upright" key="dayFacing"/>
+<let-search/timeFacing="upright" key="timeFacing"/>
 <let-search/months=true key="months"/>
 <let-search/monthStyle="letter" key="monthStyle"/>
 <let-search/monthSize=1 key="monthSize"/>
@@ -72,7 +74,9 @@ static function degrees(value: number, positive: string, negative: string) {
 <const/textTop=edge + chart + (height - 2 * edge - chart - block) / 2>
 <const/marks={
   line,
-  radial: input.round && facing === "radial",
+  monthFacing: input.round ? monthFacing : undefined,
+  dayFacing: input.round ? dayFacing : undefined,
+  timeFacing: input.round ? timeFacing : undefined,
   months,
   monthStyle,
   monthSize,
@@ -144,9 +148,6 @@ static function degrees(value: number, positive: string, negative: string) {
     </details>
     <details>
       <summary>Labels</summary>
-      <if=input.round>
-        <choice label="Facing" options=["upright", "radial"] value:=facing/>
-      </if>
       <toggle label="Months" checked:=months/>
       <if=months>
         <fieldset>
@@ -156,6 +157,13 @@ static function degrees(value: number, positive: string, negative: string) {
             value:=monthStyle
           />
           <slider label="Size" min=0.5 max=3 step=0.1 value:=monthSize/>
+          <if=input.round>
+            <choice
+              label="Facing"
+              options=["upright", "radial"]
+              value:=monthFacing
+            />
+          </if>
           <field type="color" label="Color" value:=monthColor/>
         </fieldset>
       </if>
@@ -165,6 +173,13 @@ static function degrees(value: number, positive: string, negative: string) {
           <fieldset>
             <slider label="Every" min=1 max=10 step=1 value:=dayEvery/>
             <slider label="Size" min=0.5 max=3 step=0.1 value:=daySize/>
+            <if=input.round>
+              <choice
+                label="Facing"
+                options=["upright", "radial"]
+                value:=dayFacing
+              />
+            </if>
             <toggle label="Guides" checked:=guides/>
             <field type="color" label="Color" value:=dayColor/>
           </fieldset>
@@ -180,8 +195,6 @@ static function degrees(value: number, positive: string, negative: string) {
           <choice label="Clock" options=["analog", "digital"] value:=clock/>
           <if=clock === "digital">
             <choice label="Hours" options=["24h", "12h"] value:=hours/>
-          </if>
-          <if=clock === "digital">
             <slider label="Size" min=0.5 max=4 step=0.1 value:=timeSize/>
           </if>
           <else>
@@ -189,6 +202,13 @@ static function degrees(value: number, positive: string, negative: string) {
             <slider label="Thickness" min=0.1 max=2 step=0.05 value:=handWidth/>
           </else>
           <slider label="Distance" min=0 max=1.5 step=0.05 value:=timeDistance/>
+          <if=input.round>
+            <choice
+              label="Facing"
+              options=["upright", "radial"]
+              value:=timeFacing
+            />
+          </if>
           <field type="color" label="Color" value:=timeColor/>
         </fieldset>
       </if>
