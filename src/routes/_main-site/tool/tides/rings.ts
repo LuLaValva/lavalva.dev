@@ -1,6 +1,4 @@
-import { DAY, type Layout, SIZE, type Tide, monthIndex, polar } from "../chart";
-
-export const RINGS = { height: 0.8, hole: 0.3, rotate: 0 };
+import { DAY, type Layout, SIZE, type Tide, monthIndex, polar } from "./chart";
 
 const CENTER = SIZE / 2;
 const OUTER = CENTER - 24;

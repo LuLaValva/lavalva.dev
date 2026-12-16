@@ -31,12 +31,9 @@ declare module "@marko/run" {
 		"/game": [L1, P12];
 		"/tool": [L1, P13];
 		"/tool/gif": [L1, P14];
-		"/tool/tides": [M2, L1, L4, P15];
-		"/tool/tides/rings": [M2, L1, L4, P16];
-		"/tool/tides/rows": [M2, L1, L4, P17];
-		"/tool/tides/spiral": [M2, L1, L4, P18];
-		"/game/444dle": [L5, P19];
-		"/game/reduce": [L6, P20];
+		"/tool/tides": [M2, L1, P15];
+		"/game/444dle": [L4, P16];
+		"/game/reduce": [L5, P17];
 	}> {}
 }
 
@@ -86,7 +83,7 @@ declare module "../src/routes/_main-site/tool/tides/+middleware" {
   namespace MarkoRun {
     export { NotHandled, NotMatched, GetPaths, PostPaths, GetablePath, GetableHref, PostablePath, PostableHref, Platform };
     /** @deprecated use the `Run` namespace instead */
-    export type Route = $.Routes["/tool/tides" | "/tool/tides/rings" | "/tool/tides/rows" | "/tool/tides/spiral"];
+    export type Route = $.Routes["/tool/tides"];
     /** @deprecated use `Run.Context` instead */
     export type Context = $.MultiRouteContext<Route>;
     /** @deprecated define handlers with `Run.GET(...)`, `Run.POST(...)`, etc. instead */
@@ -227,7 +224,7 @@ declare module "../src/routes/_main-site/+layout.marko" {
   namespace MarkoRun {
     export { NotHandled, NotMatched, GetPaths, PostPaths, GetablePath, GetableHref, PostablePath, PostableHref, Platform };
     /** @deprecated use the `Run` namespace instead */
-    export type Route = $.Routes["/" | "/about" | "/app" | "/app/kbd" | "/app/kbd/privacy" | "/app/kbd/training" | "/blog" | "/blog/airline-food" | "/bucket-list" | "/contact" | "/fireplace" | "/game" | "/tool" | "/tool/gif" | "/tool/tides" | "/tool/tides/rings" | "/tool/tides/rows" | "/tool/tides/spiral"];
+    export type Route = $.Routes["/" | "/about" | "/app" | "/app/kbd" | "/app/kbd/privacy" | "/app/kbd/training" | "/blog" | "/blog/airline-food" | "/bucket-list" | "/contact" | "/fireplace" | "/game" | "/tool" | "/tool/gif" | "/tool/tides"];
     /** @deprecated use `Run.Context` instead */
     export type Context = Run.Context;
     /** @deprecated define handlers with `Run.GET(...)`, `Run.POST(...)`, etc. instead */
@@ -323,48 +320,12 @@ declare module "../src/routes/_main-site/blog/+layout.marko" {
   }
 }
 
-type L4 = $.Template<"L4", typeof import("../src/routes/_main-site/tool/tides/+layout.marko")>;
-declare module "../src/routes/_main-site/tool/tides/+layout.marko" {
+type L4 = $.Template<"L4", typeof import("../src/routes/game/444dle/+layout.marko")>;
+declare module "../src/routes/game/444dle/+layout.marko" {
   interface Input extends $.LayoutInput<L4> {}
   const Run: $.Namespace<L4>;
   namespace Run {
     type Context = $.ContextForFile<L4> & Marko.Global;
-  }
-
-  /** @deprecated use `Run` namespace instead */
-  namespace MarkoRun {
-    export { NotHandled, NotMatched, GetPaths, PostPaths, GetablePath, GetableHref, PostablePath, PostableHref, Platform };
-    /** @deprecated use the `Run` namespace instead */
-    export type Route = $.Routes["/tool/tides" | "/tool/tides/rings" | "/tool/tides/rows" | "/tool/tides/spiral"];
-    /** @deprecated use `Run.Context` instead */
-    export type Context = Run.Context;
-    /** @deprecated define handlers with `Run.GET(...)`, `Run.POST(...)`, etc. instead */
-    export type Handler = $.HandlerLike<Route>;
-    /** @deprecated define handlers with `Run.GET(...)` instead */
-    export type GET = $.HandlerLike<Route, "GET">;
-    /** @deprecated define handlers with `Run.HEAD(...)` instead */
-    export type HEAD = $.HandlerLike<Route, "HEAD">;
-    /** @deprecated define handlers with `Run.POST(...)` instead */
-    export type POST = $.HandlerLike<Route, "POST">;
-    /** @deprecated define handlers with `Run.PUT(...)` instead */
-    export type PUT = $.HandlerLike<Route, "PUT">;
-    /** @deprecated define handlers with `Run.DELETE(...)` instead */
-    export type DELETE = $.HandlerLike<Route, "DELETE">;
-    /** @deprecated define handlers with `Run.PATCH(...)` instead */
-    export type PATCH = $.HandlerLike<Route, "PATCH">;
-    /** @deprecated define handlers with `Run.OPTIONS(...)` instead */
-    export type OPTIONS = $.HandlerLike<Route, "OPTIONS">;
-    /** @deprecated define handlers with `Run.QUERY(...)` instead */
-    export type QUERY = $.HandlerLike<Route, "QUERY">;
-  }
-}
-
-type L5 = $.Template<"L5", typeof import("../src/routes/game/444dle/+layout.marko")>;
-declare module "../src/routes/game/444dle/+layout.marko" {
-  interface Input extends $.LayoutInput<L5> {}
-  const Run: $.Namespace<L5>;
-  namespace Run {
-    type Context = $.ContextForFile<L5> & Marko.Global;
   }
 
   /** @deprecated use `Run` namespace instead */
@@ -395,12 +356,12 @@ declare module "../src/routes/game/444dle/+layout.marko" {
   }
 }
 
-type L6 = $.Template<"L6", typeof import("../src/routes/game/reduce/+layout.marko")>;
+type L5 = $.Template<"L5", typeof import("../src/routes/game/reduce/+layout.marko")>;
 declare module "../src/routes/game/reduce/+layout.marko" {
-  interface Input extends $.LayoutInput<L6> {}
-  const Run: $.Namespace<L6>;
+  interface Input extends $.LayoutInput<L5> {}
+  const Run: $.Namespace<L5>;
   namespace Run {
-    type Context = $.ContextForFile<L6> & Marko.Global;
+    type Context = $.ContextForFile<L5> & Marko.Global;
   }
 
   /** @deprecated use `Run` namespace instead */
@@ -956,116 +917,11 @@ declare module "../src/routes/_main-site/tool/tides/+page.marko" {
   }
 }
 
-type P16 = $.Template<"P16", typeof import("../src/routes/_main-site/tool/tides/rings/+page.marko")>;
-declare module "../src/routes/_main-site/tool/tides/rings/+page.marko" {
+type P16 = $.Template<"P16", typeof import("../src/routes/game/444dle/+page.marko")>;
+declare module "../src/routes/game/444dle/+page.marko" {
   const Run: $.Namespace<P16>;
   namespace Run {
     type Context = $.ContextForFile<P16> & Marko.Global;
-  }
-
-  /** @deprecated use `Run` namespace instead */
-  namespace MarkoRun {
-    export { NotHandled, NotMatched, GetPaths, PostPaths, GetablePath, GetableHref, PostablePath, PostableHref, Platform };
-    /** @deprecated use the `Run` namespace instead */
-    export type Route = $.Routes["/tool/tides/rings"];
-    /** @deprecated use `Run.Context` instead */
-    export type Context = Run.Context;
-    /** @deprecated define handlers with `Run.GET(...)`, `Run.POST(...)`, etc. instead */
-    export type Handler = $.HandlerLike<Route>;
-    /** @deprecated define handlers with `Run.GET(...)` instead */
-    export type GET = $.HandlerLike<Route, "GET">;
-    /** @deprecated define handlers with `Run.HEAD(...)` instead */
-    export type HEAD = $.HandlerLike<Route, "HEAD">;
-    /** @deprecated define handlers with `Run.POST(...)` instead */
-    export type POST = $.HandlerLike<Route, "POST">;
-    /** @deprecated define handlers with `Run.PUT(...)` instead */
-    export type PUT = $.HandlerLike<Route, "PUT">;
-    /** @deprecated define handlers with `Run.DELETE(...)` instead */
-    export type DELETE = $.HandlerLike<Route, "DELETE">;
-    /** @deprecated define handlers with `Run.PATCH(...)` instead */
-    export type PATCH = $.HandlerLike<Route, "PATCH">;
-    /** @deprecated define handlers with `Run.OPTIONS(...)` instead */
-    export type OPTIONS = $.HandlerLike<Route, "OPTIONS">;
-    /** @deprecated define handlers with `Run.QUERY(...)` instead */
-    export type QUERY = $.HandlerLike<Route, "QUERY">;
-  }
-}
-
-type P17 = $.Template<"P17", typeof import("../src/routes/_main-site/tool/tides/rows/+page.marko")>;
-declare module "../src/routes/_main-site/tool/tides/rows/+page.marko" {
-  const Run: $.Namespace<P17>;
-  namespace Run {
-    type Context = $.ContextForFile<P17> & Marko.Global;
-  }
-
-  /** @deprecated use `Run` namespace instead */
-  namespace MarkoRun {
-    export { NotHandled, NotMatched, GetPaths, PostPaths, GetablePath, GetableHref, PostablePath, PostableHref, Platform };
-    /** @deprecated use the `Run` namespace instead */
-    export type Route = $.Routes["/tool/tides/rows"];
-    /** @deprecated use `Run.Context` instead */
-    export type Context = Run.Context;
-    /** @deprecated define handlers with `Run.GET(...)`, `Run.POST(...)`, etc. instead */
-    export type Handler = $.HandlerLike<Route>;
-    /** @deprecated define handlers with `Run.GET(...)` instead */
-    export type GET = $.HandlerLike<Route, "GET">;
-    /** @deprecated define handlers with `Run.HEAD(...)` instead */
-    export type HEAD = $.HandlerLike<Route, "HEAD">;
-    /** @deprecated define handlers with `Run.POST(...)` instead */
-    export type POST = $.HandlerLike<Route, "POST">;
-    /** @deprecated define handlers with `Run.PUT(...)` instead */
-    export type PUT = $.HandlerLike<Route, "PUT">;
-    /** @deprecated define handlers with `Run.DELETE(...)` instead */
-    export type DELETE = $.HandlerLike<Route, "DELETE">;
-    /** @deprecated define handlers with `Run.PATCH(...)` instead */
-    export type PATCH = $.HandlerLike<Route, "PATCH">;
-    /** @deprecated define handlers with `Run.OPTIONS(...)` instead */
-    export type OPTIONS = $.HandlerLike<Route, "OPTIONS">;
-    /** @deprecated define handlers with `Run.QUERY(...)` instead */
-    export type QUERY = $.HandlerLike<Route, "QUERY">;
-  }
-}
-
-type P18 = $.Template<"P18", typeof import("../src/routes/_main-site/tool/tides/spiral/+page.marko")>;
-declare module "../src/routes/_main-site/tool/tides/spiral/+page.marko" {
-  const Run: $.Namespace<P18>;
-  namespace Run {
-    type Context = $.ContextForFile<P18> & Marko.Global;
-  }
-
-  /** @deprecated use `Run` namespace instead */
-  namespace MarkoRun {
-    export { NotHandled, NotMatched, GetPaths, PostPaths, GetablePath, GetableHref, PostablePath, PostableHref, Platform };
-    /** @deprecated use the `Run` namespace instead */
-    export type Route = $.Routes["/tool/tides/spiral"];
-    /** @deprecated use `Run.Context` instead */
-    export type Context = Run.Context;
-    /** @deprecated define handlers with `Run.GET(...)`, `Run.POST(...)`, etc. instead */
-    export type Handler = $.HandlerLike<Route>;
-    /** @deprecated define handlers with `Run.GET(...)` instead */
-    export type GET = $.HandlerLike<Route, "GET">;
-    /** @deprecated define handlers with `Run.HEAD(...)` instead */
-    export type HEAD = $.HandlerLike<Route, "HEAD">;
-    /** @deprecated define handlers with `Run.POST(...)` instead */
-    export type POST = $.HandlerLike<Route, "POST">;
-    /** @deprecated define handlers with `Run.PUT(...)` instead */
-    export type PUT = $.HandlerLike<Route, "PUT">;
-    /** @deprecated define handlers with `Run.DELETE(...)` instead */
-    export type DELETE = $.HandlerLike<Route, "DELETE">;
-    /** @deprecated define handlers with `Run.PATCH(...)` instead */
-    export type PATCH = $.HandlerLike<Route, "PATCH">;
-    /** @deprecated define handlers with `Run.OPTIONS(...)` instead */
-    export type OPTIONS = $.HandlerLike<Route, "OPTIONS">;
-    /** @deprecated define handlers with `Run.QUERY(...)` instead */
-    export type QUERY = $.HandlerLike<Route, "QUERY">;
-  }
-}
-
-type P19 = $.Template<"P19", typeof import("../src/routes/game/444dle/+page.marko")>;
-declare module "../src/routes/game/444dle/+page.marko" {
-  const Run: $.Namespace<P19>;
-  namespace Run {
-    type Context = $.ContextForFile<P19> & Marko.Global;
   }
 
   /** @deprecated use `Run` namespace instead */
@@ -1096,11 +952,11 @@ declare module "../src/routes/game/444dle/+page.marko" {
   }
 }
 
-type P20 = $.Template<"P20", typeof import("../src/routes/game/reduce/+page.marko")>;
+type P17 = $.Template<"P17", typeof import("../src/routes/game/reduce/+page.marko")>;
 declare module "../src/routes/game/reduce/+page.marko" {
-  const Run: $.Namespace<P20>;
+  const Run: $.Namespace<P17>;
   namespace Run {
-    type Context = $.ContextForFile<P20> & Marko.Global;
+    type Context = $.ContextForFile<P17> & Marko.Global;
   }
 
   /** @deprecated use `Run` namespace instead */

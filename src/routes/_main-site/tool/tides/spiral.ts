@@ -1,6 +1,6 @@
-import { type Layout, SIZE, type Tide, polar } from "../chart";
+import { type Layout, SIZE, type Tide, polar } from "./chart";
 
-export const SPIRAL = { length: 30, height: 0.8, core: 0.25, rotate: 0 };
+export const SPIRAL = { length: 30 };
 
 const CENTER = SIZE / 2;
 const OUTER = CENTER - 10;
@@ -9,10 +9,10 @@ export function spiral(
   { months }: Tide,
   length: number,
   height: number,
-  core: number,
+  hole: number,
   rotate: number,
 ): Layout {
-  const inner = OUTER * core;
+  const inner = OUTER * hole;
   const total = length * SIZE;
   const a = Math.PI / (2 * total);
   const outer =

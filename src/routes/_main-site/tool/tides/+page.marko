@@ -1,12 +1,36 @@
-import { RINGS, rings } from "./rings/rings";
-import { ROWS, rows } from "./rows/rows";
-import { SPIRAL, spiral } from "./spiral/spiral";
+import { rings } from "./rings";
+import { ROWS, rows } from "./rows";
+import { SPIRAL, spiral } from "./spiral";
+
+static function relocate(place: Record<string, string>) {
+  const params = new URLSearchParams(location.search);
+  for (const key of ["q", "lat", "lon", "year"]) {
+    if (key in place) params.set(key, place[key]);
+    else if (key !== "year") params.delete(key);
+  }
+  location.search = `${params}`;
+}
 
 <const/{ q, year }=$global.data>
+<let-search/style="rings" key="style"/>
+<let-search/height=0.8 key="height"/>
+<let-search/gap=ROWS.gap key="gap"/>
+<let-search/hole=0.3 key="hole"/>
+<let-search/length=SPIRAL.length key="length"/>
+<let-search/rotate=0 key="rotate"/>
 
 <h1>Tide Graph Generator</h1>
 <await|found|=$global.data.found>
-  <form method="get">
+  <form
+    method="get"
+    onSubmit(event, form) {
+      event.preventDefault();
+      relocate({
+        q: (form.elements.namedItem("q") as HTMLInputElement).value,
+        year: (form.elements.namedItem("year") as HTMLInputElement).value,
+      });
+    }
+  >
     <input
       type="search"
       name="q"
@@ -18,9 +42,12 @@ import { SPIRAL, spiral } from "./spiral/spiral";
     <button
       type="button"
       onClick() {
-        navigator.geolocation.getCurrentPosition(({ coords }) => {
-          location.search = `?lat=${coords.latitude.toFixed(3)}&lon=${coords.longitude.toFixed(3)}&year=${year}`;
-        });
+        navigator.geolocation.getCurrentPosition(({ coords }) =>
+          relocate({
+            lat: coords.latitude.toFixed(3),
+            lon: coords.longitude.toFixed(3),
+          }),
+        );
       }
     >
       Use my location
@@ -33,81 +60,71 @@ import { SPIRAL, spiral } from "./spiral/spiral";
         Did you mean:
         <for|other, i| of=found.others>
           <if=i>${" "}·${" "}</if>
-          <a href=`?${new URLSearchParams({ q: other, year: `${year}` })}`>
+          <a
+            href=`?${new URLSearchParams({ q: other, year: `${year}` })}`
+            onClick(event) {
+              event.preventDefault();
+              relocate({ q: other });
+            }
+          >
             ${other}
           </a>
         </for>
       </p>
     </if>
-    <const/cards=[
-      {
-        key: "rows",
-        name: "Rows",
-        layout: () => rows(found.tide, ROWS.height, ROWS.gap),
-      },
-      {
-        key: "rings",
-        name: "Rings",
-        layout: () => rings(found.tide, RINGS.height, RINGS.hole, RINGS.rotate),
-      },
-      {
-        key: "spiral",
-        name: "Spiral",
-        layout: () =>
-          spiral(
-            found.tide,
-            SPIRAL.length,
-            SPIRAL.height,
-            SPIRAL.core,
-            SPIRAL.rotate,
-          ),
-      },
-    ]>
-    <div class="cards">
-      <for|card| of=cards>
-        <a class="card" href=`/tool/tides/${card.key}${$global.data.search}`>
-          <chart tide=found.tide layout=card.layout line=1.5/>
-          ${card.name}
-        </a>
-      </for>
-    </div>
+    <poster|tide, marks|
+      found=found
+      year=year
+      round=style !== "rows"
+      dial=style !== "spiral"
+    >
+      <chart
+        tide=tide
+        layout=() =>
+          style === "rows"
+            ? rows(tide, height, gap)
+            : style === "spiral"
+              ? spiral(tide, length, height, hole, rotate)
+              : rings(tide, height, hole, rotate)
+        ...marks
+      />
+      <@shape>
+        <choice label="Style" options=["rows", "rings", "spiral"] value:=style/>
+        <if=style === "spiral">
+          <slider label="Length" min=4 max=100 step=1 value:=length/>
+        </if>
+        <slider label="Height" min=0.1 max=4 step=0.05 value:=height/>
+        <if=style === "rows">
+          <slider label="Gap" min=0 max=1 step=0.05 value:=gap/>
+        </if>
+        <else>
+          <slider label="Hole" min=0 max=0.9 step=0.05 value:=hole/>
+          <slider label="Rotate" min=0 max=1 step=0.01 value:=rotate/>
+        </else>
+      </@shape>
+    </poster>
   </if>
   <else>
     <p class="suggest">No tide station matches “${q}”.</p>
   </else>
 </await>
+<home/>
 
 <style>
+  body {
+    max-width: 72rem;
+    padding: 0 1rem;
+    margin: auto;
+  }
+
   h1,
   form,
   .suggest {
     text-align: center;
   }
 
-  .cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-    gap: 2rem;
-    margin: 2rem 0;
-  }
-
-  .card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
-    aspect-ratio: 1;
-    padding: 1rem;
-    border: 3px solid;
-    border-radius: 0.75rem;
-    color: inherit;
-    font-size: 1.25rem;
-    text-decoration: none;
-
-    svg {
-      flex: 1;
-      min-height: 0;
-      width: 100%;
-    }
+  form,
+  .suggest {
+    margin-bottom: 1.5rem;
   }
 </style>
