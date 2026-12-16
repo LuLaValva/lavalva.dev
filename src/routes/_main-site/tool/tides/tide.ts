@@ -92,14 +92,21 @@ export function monthRows(
   const low = Math.min(...levels);
   const range = Math.max(...levels) - low;
 
-  return starts.slice(0, 12).map((start, month) =>
-    points
+  return starts.slice(0, 12).map((start, month) => {
+    const tenths = points
       .filter((p) => p.time >= start && p.time <= starts[month + 1])
-      .map((p, i) => {
-        const x = ((p.time - start) / (31 * DAY)) * width;
-        const y = rowHeight * (month + 0.9 - (0.8 * (p.level - low)) / range);
-        return `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`;
+      .map((p) => [
+        Math.round(((p.time - start) / (31 * DAY)) * width * 10),
+        Math.round(
+          rowHeight * (month + 0.9 - (0.8 * (p.level - low)) / range) * 10,
+        ),
+      ]);
+    return tenths
+      .map(([x, y], i) => {
+        if (!i) return `M${x / 10} ${y / 10}`;
+        const [px, py] = tenths[i - 1];
+        return `l${(x - px) / 10} ${(y - py) / 10}`;
       })
-      .join(""),
-  );
+      .join("");
+  });
 }
