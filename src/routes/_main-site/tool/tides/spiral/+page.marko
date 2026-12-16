@@ -1,11 +1,11 @@
 import { SPIRAL, spiral } from "./spiral";
 
-<let-search/turns=`${SPIRAL.turns}` key="spiral.turns"/>
-<let-search/height=`${SPIRAL.height}` key="spiral.height"/>
-<let-search/line=`${SPIRAL.line}` key="spiral.line"/>
+<let-search/turns=SPIRAL.turns key="spiral.turns"/>
+<let-search/height=SPIRAL.height key="spiral.height"/>
+<let-search/line=SPIRAL.line key="spiral.line"/>
 
 <poster|tide| title="Spiral" data=$global.data viewBox="0 0 600 600" line=line>
-  <path d=spiral(tide, +turns, +height)/>
+  <path d=spiral(tide, turns, height)/>
   <@controls>
     <slider label="Turns" min=1 max=52 step=1 value:=turns/>
     <slider label="Height" min=0.1 max=4 step=0.1 value:=height/>

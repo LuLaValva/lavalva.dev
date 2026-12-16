@@ -5,7 +5,7 @@ export interface Input {
   title: string;
   data: { year: number; found: Promise<Found> };
   viewBox: string;
-  line: string;
+  line: number;
   controls: Marko.AttrTag<{ content: Marko.Body }>;
   content: Marko.Body<[Tide]>;
 }

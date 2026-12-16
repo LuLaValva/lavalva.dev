@@ -1,11 +1,11 @@
 import { RINGS, rings } from "./rings";
 
-<let-search/height=`${RINGS.height}` key="rings.height"/>
-<let-search/hole=`${RINGS.hole}` key="rings.hole"/>
-<let-search/line=`${RINGS.line}` key="rings.line"/>
+<let-search/height=RINGS.height key="rings.height"/>
+<let-search/hole=RINGS.hole key="rings.hole"/>
+<let-search/line=RINGS.line key="rings.line"/>
 
 <poster|tide| title="Rings" data=$global.data viewBox="0 0 600 600" line=line>
-  <for|d| of=rings(tide, +height, +hole)>
+  <for|d| of=rings(tide, height, hole)>
     <path d=d/>
   </for>
   <@controls>
