@@ -1,50 +1,22 @@
-import {
-  type FetchAsset,
-  monthRows,
-  nearestStation,
-  searchStations,
-} from "./tide";
+import { monthRows, nearest, search } from "./tide";
 
 static const WIDTH = 600;
 static const ROW = 40;
 
-static function param(url: URL, key: string, fallback: number) {
-  const value = parseFloat(url.searchParams.get(key) ?? "");
-  return Number.isFinite(value) ? value : fallback;
+static async function find(params: URLSearchParams, q: string) {
+  if (params.has("lat")) {
+    return [await nearest(+params.get("lat")!, +params.get("lon")!)];
+  }
+  return search(q || "San Francisco (Golden Gate), CA");
 }
 
-// A search picks its best match; otherwise the station nearest lat/lon.
-static async function find(
-  fetchAsset: FetchAsset,
-  q: string,
-  lat: number,
-  lon: number,
-) {
-  if (!q)
-    return { matches: [], station: await nearestStation(fetchAsset, lat, lon) };
-  const matches = await searchStations(fetchAsset, q);
-  const best = matches[0];
-  return {
-    matches: matches.slice(1),
-    station: best && (await nearestStation(fetchAsset, best.lat, best.lon)),
-  };
-}
-
-<const/q=$global.url.searchParams.get("q")?.trim() ?? "">
-<const/lat=param($global.url, "lat", 37.806)>
-<const/lon=param($global.url, "lon", -122.466)>
-<const/year=param($global.url, "year", new Date().getFullYear())>
-// Tiles are static assets: on Cloudflare they come from the ASSETS binding,
-// since a Worker can't fetch its own hostname; in dev, from the dev server.
-<const/fetchAsset=(path: string) => {
-  const request = new Request(new URL(path, $global.url));
-  const assets = $global.platform.env?.ASSETS;
-  return assets ? assets.fetch(request) : fetch(request);
-}>
+<const/params=$global.url.searchParams>
+<const/q=params.get("q") ?? "">
+<const/year=parseInt(params.get("year")!) || new Date().getFullYear()>
 
 <h1>Tides</h1>
-<await|{ matches, station }|=find(fetchAsset, q, lat, lon)>
-  <form/form method="get">
+<await|[station, ...others]|=find(params, q)>
+  <form method="get">
     <input
       type="search"
       name="q"
@@ -52,18 +24,12 @@ static async function find(
       value=station?.name ?? q
     >
     <input type="number" name="year" aria-label="Year" value=year>
-    <input type="hidden" name="lat" value=station?.lat ?? lat>
-    <input type="hidden" name="lon" value=station?.lon ?? lon>
     <button>Go</button>
     <button
       type="button"
       onClick() {
-        navigator.geolocation.getCurrentPosition((pos) => {
-          const f = form();
-          f.q.value = "";
-          f.lat.value = pos.coords.latitude.toFixed(3);
-          f.lon.value = pos.coords.longitude.toFixed(3);
-          f.submit();
+        navigator.geolocation.getCurrentPosition(({ coords }) => {
+          location.search = `?lat=${coords.latitude.toFixed(3)}&lon=${coords.longitude.toFixed(3)}&year=${year}`;
         });
       }
     >
@@ -72,13 +38,12 @@ static async function find(
   </form>
 
   <if=station>
-    <p>${station.name}</p>
-    <if=matches.length>
+    <if=others.length>
       <p>
         Or:
-        <for|match, i| of=matches>
-          ${i ? ", " : ""}<a href=`?lat=${match.lat}&lon=${match.lon}&year=${year}`>${
-              match.label
+        <for|other, i| of=others>
+          ${i ? ", " : ""}<a href=`?${new URLSearchParams({ q: other.name, year: `${year}` })}`>${
+              other.name
             }</a>
         </for>
       </p>
@@ -89,11 +54,8 @@ static async function find(
       </for>
     </svg>
   </if>
-  <else-if=q>
-    <p>No tide station matches “${q}”.</p>
-  </else-if>
   <else>
-    <p>No tide station within a few hundred km.</p>
+    <p>No tide station matches “${q}”.</p>
   </else>
 </await>
 
