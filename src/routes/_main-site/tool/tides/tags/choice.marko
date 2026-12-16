@@ -1,0 +1,15 @@
+export interface Input {
+  label: string;
+  options: string[];
+  value: string;
+  valueChange: (value: string) => void;
+}
+
+<label>
+  <span>${input.label}</span>
+  <select value:=input.value>
+    <for|option| of=input.options>
+      <option value=option>${option}</option>
+    </for>
+  </select>
+</label>

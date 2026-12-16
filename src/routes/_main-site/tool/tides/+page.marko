@@ -40,22 +40,22 @@ import { SPIRAL, spiral } from "./spiral/spiral";
       </p>
     </if>
     <const/cards=[
-      { key: "rows", name: "Rows", place: rows(found.tide, ROWS.height) },
+      { key: "rows", name: "Rows", layout: rows(found.tide, ROWS.height) },
       {
         key: "rings",
         name: "Rings",
-        place: rings(found.tide, RINGS.height, RINGS.hole),
+        layout: rings(found.tide, RINGS.height, RINGS.hole),
       },
       {
         key: "spiral",
         name: "Spiral",
-        place: spiral(found.tide, SPIRAL.turns, SPIRAL.height),
+        layout: spiral(found.tide, SPIRAL.turns, SPIRAL.height, SPIRAL.core),
       },
     ]>
     <div class="cards">
       <for|card| of=cards>
         <a class="card" href=`/tool/tides/${card.key}${$global.data.search}`>
-          <chart tide=found.tide place=card.place line=1.5/>
+          <chart tide=found.tide layout=card.layout line=1.5/>
           ${card.name}
         </a>
       </for>

@@ -81,21 +81,20 @@ export function yearTide(station: Station, year: number): Tide {
   const range = Math.max(...levels) - low;
   const scale = (level: number) =>
     Math.round(((level - low) / range) * 1000) / 1000;
-  const clock = new Intl.DateTimeFormat("en-GB", {
-    timeZone,
-    hour: "2-digit",
-    minute: "2-digit",
-  });
 
   return {
     months,
     days,
+    weekday: new Date(Date.UTC(year, 0, 1)).getUTCDay(),
     levels: levels.map(scale),
     extremes: predictor.getExtremesPrediction(span).map((e) => ({
       time: e.time.getTime(),
       level: scale(e.level),
       high: e.high,
-      label: clock.format(e.time),
+      clock: Math.round(
+        (e.time.getTime() - days.findLast((day) => day <= e.time.getTime())!) /
+          60000,
+      ),
     })),
   };
 }

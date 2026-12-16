@@ -1,67 +1,109 @@
-import { MONTHS, type Place, SIZE, type Tide, dayTicks, trace } from "../chart";
+import {
+  type Layout,
+  SIZE,
+  type Tide,
+  digital,
+  hands,
+  levelAt,
+  trace,
+} from "../chart";
 
 export interface Input {
   tide: Tide;
-  place: Place;
+  layout: Layout;
   line?: number;
   months?: boolean;
   days?: boolean;
-  times?: boolean;
+  times?: string;
+  clock?: string;
 }
 
+static const LETTERS = "JFMAMJJASOND";
+static const DIAL = [1, 5, 10, 15, 20, 25, 30];
+
+<const/{ tide, layout }=input>
+<const/dial=layout.dial>
+<const/extremes=tide.extremes.filter(
+  (e) =>
+    input.times === "all" ||
+    (input.times === "highs" && e.high) ||
+    (input.times === "lows" && !e.high),
+)>
+<const/mark=(e: Tide["extremes"][number]) =>
+  layout.place(e.time, e.level + (e.high ? 0.35 : -0.35))>
+
 <svg class="tide-chart" viewBox=`0 0 ${SIZE} ${SIZE}` stroke-width=input.line>
-  <for|d| of=trace(input.tide, input.place)>
+  <for|d| of=trace(tide, layout)>
     <path d=d/>
   </for>
   <if=input.days>
-    <path class="days" d=dayTicks(input.tide, input.place)/>
+    <if=dial>
+      <for|day| of=DIAL>
+        <const/[x, y]=dial(day)>
+        <text class="dial" x=x y=y>${day}</text>
+      </for>
+    </if>
+    <else>
+      <for|day, i| of=tide.days>
+        <if=(tide.weekday + i) % 7 === 1>
+          <const/[cx, cy]=layout.place(day, levelAt(tide, day))>
+          <circle class="week" cx=cx cy=cy r=1.6/>
+        </if>
+      </for>
+    </else>
   </if>
   <if=input.months>
-    <for|start, month| of=input.tide.months.slice(0, 12)>
-      <const/[x, y]=input.place(start, 0.5)>
-      <text class="month" x=x - 4 y=y>${MONTHS[month]}</text>
+    <for|letter, month| of=[...LETTERS]>
+      <const/[x, y]=layout.month(month)>
+      <text class="month" x=x y=y>${letter}</text>
     </for>
   </if>
-  <if=input.times>
-    <for|extreme| of=input.tide.extremes>
-      <const/[x, y]=input.place(
-        extreme.time,
-        extreme.level,
-        extreme.high ? 2 : -2,
-      )>
-      <text class=extreme.high ? "high" : "low" x=x y=y>${extreme.label}</text>
+  <if=input.clock === "digital">
+    <for|e| of=extremes>
+      <const/[x, y]=mark(e)>
+      <text class="time" x=x y=y>${digital(e.clock)}</text>
     </for>
   </if>
+  <else>
+    <path
+      class="hands"
+      d=extremes.map((e) => hands(mark(e), e.clock)).join("")
+    />
+  </else>
 </svg>
 
 <style>
   .tide-chart {
     fill: none;
     stroke: currentColor;
-
-    .days {
-      stroke-width: 0.5;
-    }
+    stroke-linecap: round;
 
     text {
       fill: currentColor;
       stroke: none;
-    }
-
-    .month {
-      font-size: 9px;
-      text-anchor: end;
-      dominant-baseline: middle;
-    }
-
-    .high,
-    .low {
-      font-size: 3px;
       text-anchor: middle;
+      dominant-baseline: central;
     }
 
-    .low {
-      dominant-baseline: hanging;
+    .month,
+    .dial {
+      font-size: 8px;
+      paint-order: stroke;
+      stroke: white;
+      stroke-width: 3px;
+    }
+
+    .time {
+      font-size: 3px;
+    }
+
+    .week {
+      fill: currentColor;
+      stroke: none;
+    }
+
+    .hands {
+      stroke-width: 0.4;
     }
   }
 </style>

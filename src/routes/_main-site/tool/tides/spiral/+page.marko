@@ -2,25 +2,30 @@ import { SPIRAL, spiral } from "./spiral";
 
 <let-search/turns=SPIRAL.turns key="turns"/>
 <let-search/height=SPIRAL.height key="height"/>
+<let-search/core=SPIRAL.core key="core"/>
 <let-search/line=SPIRAL.line key="line"/>
 <let-search/months=true key="months"/>
 <let-search/days=true key="days"/>
-<let-search/times=false key="times"/>
+<let-search/times="highs" key="times"/>
+<let-search/clock="analog" key="clock"/>
 
 <poster|tide| title="Spiral" data=$global.data line=line>
   <chart
     tide=tide
-    place=spiral(tide, turns, height)
+    layout=spiral(tide, turns, height, core)
     months=months
     days=days
     times=times
+    clock=clock
   />
   <@controls>
-    <slider label="Turns" min=1 max=52 step=1 value:=turns/>
+    <slider label="Turns" min=2 max=60 step=1 value:=turns/>
     <slider label="Height" min=0.1 max=4 step=0.1 value:=height/>
+    <slider label="Core" min=0 max=0.9 step=0.05 value:=core/>
     <slider label="Line" min=0.25 max=6 step=0.25 value:=line/>
     <toggle label="Months" checked:=months/>
     <toggle label="Days" checked:=days/>
-    <toggle label="Times" checked:=times/>
+    <choice label="Times" options=["off", "highs", "lows", "all"] value:=times/>
+    <choice label="Clock" options=["analog", "digital"] value:=clock/>
   </@controls>
 </poster>

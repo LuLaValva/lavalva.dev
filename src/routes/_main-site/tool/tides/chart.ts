@@ -1,38 +1,27 @@
+export type Point = [number, number];
 export type Extreme = {
   time: number;
   level: number;
   high: boolean;
-  label: string;
+  clock: number;
 };
 export type Tide = {
   months: number[];
   days: number[];
+  weekday: number;
   levels: number[];
   extremes: Extreme[];
 };
-export type Place = (
-  time: number,
-  level: number,
-  offset?: number,
-) => [number, number];
+export type Layout = {
+  place: (time: number, level: number) => Point;
+  month: (month: number) => Point;
+  dial?: (day: number) => Point;
+  continuous?: boolean;
+};
 
 export const STEP = 30 * 60000;
 export const DAY = 86400000;
 export const SIZE = 600;
-export const MONTHS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-];
 
 export function monthIndex(months: number[], time: number) {
   return Math.max(
@@ -44,16 +33,16 @@ export function monthIndex(months: number[], time: number) {
   );
 }
 
-export function polar(
-  center: number,
-  radius: number,
-  turn: number,
-): [number, number] {
+export function levelAt({ months, levels }: Tide, time: number) {
+  return levels[Math.round((time - months[0]) / STEP)] ?? 0.5;
+}
+
+export function polar(center: number, radius: number, turn: number): Point {
   const angle = 2 * Math.PI * turn - Math.PI / 2;
   return [center + radius * Math.cos(angle), center + radius * Math.sin(angle)];
 }
 
-function path(points: [number, number][]) {
+function path(points: Point[]) {
   const tenths = points.map(([x, y]) => [
     Math.round(x * 10),
     Math.round(y * 10),
@@ -67,25 +56,28 @@ function path(points: [number, number][]) {
     .join("");
 }
 
-export function trace({ months, levels }: Tide, place: Place) {
+export function trace({ months, levels }: Tide, layout: Layout) {
+  const point = (level: number, i: number) =>
+    layout.place(months[0] + i * STEP, level);
+  if (layout.continuous) return [path(levels.map(point))];
   return months.slice(0, 12).map((start, month) => {
     const first = Math.ceil((start - months[0]) / STEP);
     const end = Math.ceil((months[month + 1] - months[0]) / STEP);
     return path(
-      levels
-        .slice(first, end)
-        .map((level, i) => place(months[0] + (first + i) * STEP, level)),
+      levels.slice(first, end).map((level, i) => point(level, first + i)),
     );
   });
 }
 
-export function dayTicks({ months, days }: Tide, place: Place) {
-  return days
-    .filter((day) => !months.includes(day))
-    .map((day) => {
-      const [x1, y1] = place(day, 0, -2);
-      const [x2, y2] = place(day, 0, -5);
-      return `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`;
-    })
-    .join("");
+export function hands([x, y]: Point, clock: number) {
+  const hand = (turn: number, length: number) => {
+    const [hx, hy] = polar(0, length, turn);
+    return `M${x.toFixed(1)} ${y.toFixed(1)}l${hx.toFixed(1)} ${hy.toFixed(1)}`;
+  };
+  return hand(clock / 720, 1.6) + hand(clock / 60, 2.6);
+}
+
+export function digital(clock: number) {
+  const pad = (n: number) => `${Math.floor(n)}`.padStart(2, "0");
+  return `${pad(clock / 60)}:${pad(clock % 60)}`;
 }

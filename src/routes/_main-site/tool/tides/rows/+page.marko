@@ -4,21 +4,24 @@ import { ROWS, rows } from "./rows";
 <let-search/line=ROWS.line key="line"/>
 <let-search/months=true key="months"/>
 <let-search/days=true key="days"/>
-<let-search/times=true key="times"/>
+<let-search/times="highs" key="times"/>
+<let-search/clock="analog" key="clock"/>
 
 <poster|tide| title="Rows" data=$global.data line=line>
   <chart
     tide=tide
-    place=rows(tide, height)
+    layout=rows(tide, height)
     months=months
     days=days
     times=times
+    clock=clock
   />
   <@controls>
     <slider label="Height" min=0.1 max=4 step=0.1 value:=height/>
     <slider label="Line" min=0.25 max=6 step=0.25 value:=line/>
     <toggle label="Months" checked:=months/>
     <toggle label="Days" checked:=days/>
-    <toggle label="Times" checked:=times/>
+    <choice label="Times" options=["off", "highs", "lows", "all"] value:=times/>
+    <choice label="Clock" options=["analog", "digital"] value:=clock/>
   </@controls>
 </poster>
