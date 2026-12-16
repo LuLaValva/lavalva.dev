@@ -45,7 +45,12 @@ static async function find(
 <h1>Tides</h1>
 <await|{ matches, station }|=find(fetchAsset, q, lat, lon)>
   <form/form method="get">
-    <input type="search" name="q" placeholder="Town or harbor" value=q>
+    <input
+      type="search"
+      name="q"
+      placeholder="Town or harbor"
+      value=q || station?.name
+    >
     <input type="number" name="year" aria-label="Year" value=year>
     <input type="hidden" name="lat" value=station?.lat ?? lat>
     <input type="hidden" name="lon" value=station?.lon ?? lon>

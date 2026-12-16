@@ -123,8 +123,13 @@ export async function searchStations(
     }
     return total;
   };
+  // The form shows the current station's label, so an exact label wins.
+  const exact = fold(query.trim());
   return (await names)
-    .map((name) => ({ name, score: score(name[3]) }))
+    .map((name) => ({
+      name,
+      score: fold(name[0]) === exact ? Infinity : score(name[3]),
+    }))
     .filter((m) => m.score)
     .sort((a, b) => b.score - a.score || a.name[0].length - b.name[0].length)
     .slice(0, limit)
