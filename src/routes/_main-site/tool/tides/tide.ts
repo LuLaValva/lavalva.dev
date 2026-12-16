@@ -1,5 +1,5 @@
 // Tide predictions from harmonic constituents (Neaps tide database, packed
-// into /tides tiles by `npm run tides`), computed entirely in the browser.
+// into /tides tiles by `npm run tides`), rendered on the server.
 import { createTidePredictor } from "@neaps/tide-predictor";
 
 type Offsets = NonNullable<
@@ -28,20 +28,32 @@ export type Station = {
 
 const TILE = 2; // keep in sync with scripts/generate-tides.mjs
 
-async function loadTile(latTile: number, lonTile: number) {
+export type FetchAsset = (path: string) => Promise<Response>;
+
+async function loadTile(
+  fetchAsset: FetchAsset,
+  latTile: number,
+  lonTile: number,
+) {
   const lonWrapped =
     ((((lonTile * TILE + 180) % 360) + 360) % 360) / TILE - 180 / TILE;
-  const res = await fetch(`/tides/${latTile}_${lonWrapped}.json`);
+  const res = await fetchAsset(`/tides/${latTile}_${lonWrapped}.json`);
   return res.ok ? ((await res.json().catch(() => null)) as Tile | null) : null;
 }
 
 /** The closest station in the 3×3 tiles around a place, if there is one. */
-export async function nearestStation(lat: number, lon: number) {
+export async function nearestStation(
+  fetchAsset: FetchAsset,
+  lat: number,
+  lon: number,
+) {
   const latTile = Math.floor(lat / TILE);
   const lonTile = Math.floor(lon / TILE);
   const tiles = await Promise.all(
     [-1, 0, 1].flatMap((dLat) =>
-      [-1, 0, 1].map((dLon) => loadTile(latTile + dLat, lonTile + dLon)),
+      [-1, 0, 1].map((dLon) =>
+        loadTile(fetchAsset, latTile + dLat, lonTile + dLon),
+      ),
     ),
   );
 

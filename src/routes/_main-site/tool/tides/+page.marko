@@ -1,58 +1,58 @@
-import { type Station, monthPaths } from "./tide";
-client import { nearestStation } from "./tide";
+import { monthPaths, nearestStation } from "./tide";
 
 static const WIDTH = 600;
 static const ROW = 40;
 
-<let/lat=37.8>
-<let/lon=-122.4>
-<let/year=new Date().getFullYear()>
-<let/station=undefined as Station | null | undefined>
-<const/paths=station && monthPaths(station, year, WIDTH, ROW)>
+static function param(url: URL, key: string, fallback: number) {
+  const value = parseFloat(url.searchParams.get(key) ?? "");
+  return Number.isFinite(value) ? value : fallback;
+}
 
-<script>
-  station = undefined;
-  nearestStation(lat, lon).then((found) => {
-    if (!$signal.aborted) station = found;
-  });
-</script>
+<const/lat=param($global.url, "lat", 37.806)>
+<const/lon=param($global.url, "lon", -122.466)>
+<const/year=param($global.url, "year", new Date().getFullYear())>
+// Tiles are static assets: on Cloudflare they come from the ASSETS binding,
+// since a Worker can't fetch its own hostname; in dev, from the dev server.
+<const/fetchAsset=(path: string) => {
+  const request = new Request(new URL(path, $global.url));
+  const assets = $global.platform.env?.ASSETS;
+  return assets ? assets.fetch(request) : fetch(request);
+}>
 
 <h1>Tides</h1>
-<p>
-  <button onClick() {
-    navigator.geolocation.getCurrentPosition((pos) => {
-      lat = pos.coords.latitude;
-      lon = pos.coords.longitude;
-    });
-  }>
-    Use my location
-  </button>
-  <input
-    type="number"
-    aria-label="Year"
-    value=year
-    onChange(e, el) {
-      year = el.valueAsNumber;
+<form/form method="get">
+  <input type="number" name="lat" aria-label="Latitude" step="any" value=lat>
+  <input type="number" name="lon" aria-label="Longitude" step="any" value=lon>
+  <input type="number" name="year" aria-label="Year" value=year>
+  <button>Go</button>
+  <button
+    type="button"
+    onClick() {
+      navigator.geolocation.getCurrentPosition((pos) => {
+        const f = form();
+        f.lat.value = pos.coords.latitude.toFixed(3);
+        f.lon.value = pos.coords.longitude.toFixed(3);
+        f.submit();
+      });
     }
   >
-</p>
-<p>
-  ${
-    station
-      ? station.name
-      : station === null
-        ? "No tide station within a few hundred km"
-        : "Finding the nearest station…"
-  }
-</p>
+    Use my location
+  </button>
+</form>
 
-<if=paths>
-  <svg viewBox=`0 0 ${WIDTH} ${ROW * 12}` fill="none" stroke="currentColor">
-    <for|d| of=paths>
-      <path d=d/>
-    </for>
-  </svg>
-</if>
+<await|station|=nearestStation(fetchAsset, lat, lon)>
+  <if=station>
+    <p>${station.name}</p>
+    <svg viewBox=`0 0 ${WIDTH} ${ROW * 12}` fill="none" stroke="currentColor">
+      <for|d| of=monthPaths(station, year, WIDTH, ROW)>
+        <path d=d/>
+      </for>
+    </svg>
+  </if>
+  <else>
+    <p>No tide station within a few hundred km.</p>
+  </else>
+</await>
 
 <home/>
 
