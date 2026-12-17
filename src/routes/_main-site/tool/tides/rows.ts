@@ -3,12 +3,13 @@ import { DAY, type Layout, SIZE, type Tide, monthIndex } from "./chart";
 export const ROWS = { gap: 0.2 };
 
 const LEFT = 16;
-const TOP = 16;
+const EDGE = 16;
+const BODY = SIZE - 2 * EDGE;
 
 export function rows({ months }: Tide, height: number, gap: number): Layout {
-  const unit = (SIZE - TOP) / 12;
+  const unit = BODY / 12;
   const pitch = unit * (height + gap);
-  const first = TOP + (SIZE - TOP - pitch * 11) / 2;
+  const first = EDGE + (BODY - pitch * 11) / 2;
   const x = (days: number) => LEFT + (days / 31) * (SIZE - LEFT);
   const y = (month: number) => first + pitch * month;
   return {
@@ -20,7 +21,12 @@ export function rows({ months }: Tide, height: number, gap: number): Layout {
       ];
     },
     month: (month) => [LEFT / 2, y(month)],
-    dial: (day) => [x(day - 1), first - unit * (height / 2 + 0.35)],
+    dial: (day, side) => [
+      x(day - 1),
+      side === "outer"
+        ? first - unit * (height / 2 + 0.35)
+        : y(11) + unit * (height / 2 + 0.35),
+    ],
     guide: (day) => [
       [x(day - 1), first - (unit * height) / 2],
       [x(day - 1), y(11) + (unit * height) / 2],

@@ -4,7 +4,7 @@ import type { Marks, Tide } from "../chart";
 export interface Input {
   found: NonNullable<Found>;
   year: number;
-  dial?: boolean;
+  sides?: [string, string];
   round?: boolean;
   shape: Marko.AttrTag<{ content: Marko.Body }>;
   content: Marko.Body<[Tide, Marks]>;
@@ -44,8 +44,13 @@ static function degrees(value: number, positive: string, negative: string) {
 <let-search/days=true key="days"/>
 <let-search/dayEvery=5 key="dayEvery"/>
 <let-search/daySize=1 key="daySize"/>
-<let-search/guides=false key="guides"/>
 <let-search/dayColor="#000000" key="dayColor"/>
+<let-search/innerDays=false key="innerDays"/>
+<let-search/innerDayEvery=5 key="innerDayEvery"/>
+<let-search/innerDaySize=1 key="innerDaySize"/>
+<let-search/innerDayFacing="upright" key="innerDayFacing"/>
+<let-search/innerDayColor="#000000" key="innerDayColor"/>
+<let-search/guides=false key="guides"/>
 <let-search/times="highs" key="times"/>
 <let-search/clock="analog" key="clock"/>
 <let-search/hours="24h" key="hours"/>
@@ -75,15 +80,27 @@ static function degrees(value: number, positive: string, negative: string) {
 <const/marks={
   line,
   monthFacing: input.round ? monthFacing : undefined,
-  dayFacing: input.round ? dayFacing : undefined,
   timeFacing: input.round ? timeFacing : undefined,
   months,
   monthStyle,
   monthSize,
-  days: input.dial !== false && days,
-  dayEvery,
-  daySize,
-  guides,
+  outer:
+    input.sides && days
+      ? {
+          every: dayEvery,
+          size: daySize,
+          facing: input.round ? dayFacing : undefined,
+        }
+      : undefined,
+  inner:
+    input.sides && innerDays
+      ? {
+          every: innerDayEvery,
+          size: innerDaySize,
+          facing: input.round ? innerDayFacing : undefined,
+        }
+      : undefined,
+  guides: !!input.sides && guides,
   times,
   clock,
   hours,
@@ -112,10 +129,11 @@ static function degrees(value: number, positive: string, negative: string) {
     <rect width=WIDTH height=height fill=background/>
     <svg
       x=(WIDTH - chart) / 2
+      overflow="visible"
       y=edge
       width=chart
       height=chart
-      style=`--ink:${ink};--paper:${background};--months:${monthColor};--days:${dayColor};--times:${timeColor}`
+      style=`--ink:${ink};--paper:${background};--months:${monthColor};--outer:${dayColor};--inner:${innerDayColor};--times:${timeColor}`
     >
       <${input.content}(found.tide, marks)/>
     </svg>
@@ -167,8 +185,8 @@ static function degrees(value: number, positive: string, negative: string) {
           <field type="color" label="Color" value:=monthColor/>
         </fieldset>
       </if>
-      <if=input.dial !== false>
-        <toggle label="Days" checked:=days/>
+      <if=input.sides>
+        <toggle label=`Days (${input.sides[0]})` checked:=days/>
         <if=days>
           <fieldset>
             <slider label="Every" min=1 max=10 step=1 value:=dayEvery/>
@@ -180,10 +198,25 @@ static function degrees(value: number, positive: string, negative: string) {
                 value:=dayFacing
               />
             </if>
-            <toggle label="Guides" checked:=guides/>
             <field type="color" label="Color" value:=dayColor/>
           </fieldset>
         </if>
+        <toggle label=`Days (${input.sides[1]})` checked:=innerDays/>
+        <if=innerDays>
+          <fieldset>
+            <slider label="Every" min=1 max=10 step=1 value:=innerDayEvery/>
+            <slider label="Size" min=0.5 max=3 step=0.1 value:=innerDaySize/>
+            <if=input.round>
+              <choice
+                label="Facing"
+                options=["upright", "radial"]
+                value:=innerDayFacing
+              />
+            </if>
+            <field type="color" label="Color" value:=innerDayColor/>
+          </fieldset>
+        </if>
+        <toggle label="Guides" checked:=guides/>
       </if>
       <choice
         label="Times"

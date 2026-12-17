@@ -24,7 +24,12 @@ export function rings(
       );
     },
     month: (month) => polar(CENTER, radius(month), rotate),
-    dial: (day) => polar(CENTER, OUTER + 12, turn(day - 1)),
+    dial: (day, side) =>
+      polar(
+        CENTER,
+        side === "outer" ? OUTER + 12 : radius(0) - gap / 2 - 8,
+        turn(day - 1),
+      ),
     guide: (day) => [
       polar(CENTER, radius(0) - gap / 2, turn(day - 1)),
       polar(CENTER, radius(11) + gap / 2, turn(day - 1)),

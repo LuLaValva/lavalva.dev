@@ -14,23 +14,23 @@ export type Tide = {
 export type Layout = {
   place: (time: number, level: number) => Point;
   month: (month: number) => Point;
-  dial?: (day: number) => Point;
+  dial?: (day: number, side: Side) => Point;
   guide?: (day: number) => [Point, Point];
   center?: Point;
   continuous?: boolean;
 };
 
+export type Side = "outer" | "inner";
+export type Dial = { every: number; size: number; facing?: string };
 export type Marks = {
   line?: number;
   monthFacing?: string;
-  dayFacing?: string;
   timeFacing?: string;
   months?: boolean;
   monthStyle?: string;
   monthSize?: number;
-  days?: boolean;
-  dayEvery?: number;
-  daySize?: number;
+  outer?: Dial;
+  inner?: Dial;
   guides?: boolean;
   times?: string;
   clock?: string;

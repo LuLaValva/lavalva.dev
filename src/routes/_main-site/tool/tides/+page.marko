@@ -76,7 +76,13 @@ static function relocate(place: Record<string, string>) {
       found=found
       year=year
       round=style !== "rows"
-      dial=style !== "spiral"
+      sides=(
+        style === "rows"
+          ? ["top", "bottom"]
+          : style === "rings"
+            ? ["outside", "inside"]
+            : undefined
+      )
     >
       <chart
         tide=tide
