@@ -1,6 +1,8 @@
 import { rings } from "./rings";
 import { rows } from "./rows";
 import { spiral } from "./spiral";
+import type { Tide } from "./chart";
+import { yearTide } from "./tide";
 
 static function relocate(place: Record<string, string>) {
   const params = new URLSearchParams(location.search);
@@ -82,7 +84,9 @@ static function relocate(place: Record<string, string>) {
         </for>
       </p>
     </if>
-    <poster|tide, marks|
+    <let/tide=undefined as Tide | undefined>
+    <script>tide = yearTide(found.station, year);</script>
+    <poster|marks|
       found=found
       year=year
       round=style !== "rows"
@@ -100,22 +104,24 @@ static function relocate(place: Record<string, string>) {
             ]
       )
     >
-      <chart
-        tide=tide
-        layout=() => {
-          const label = marks.months
-            ? marks.monthSize *
-              (marks.months === "jan" ? 1.6 : marks.months === "1" ? 1.2 : 1)
-            : 0;
-          const tall = Math.min(height, tallest);
-          return style === "rows"
-            ? rows(tide, tall, wrap, label)
-            : style === "spiral"
-              ? spiral(tide, length, tall, hole, rotate)
-              : rings(tide, tall, hole, rotate, wrap, label);
-        }
-        ...marks
-      />
+      <if=tide>
+        <chart
+          tide=tide
+          layout=() => {
+            const label = marks.months
+              ? marks.monthSize *
+                (marks.months === "jan" ? 1.6 : marks.months === "1" ? 1.2 : 1)
+              : 0;
+            const tall = Math.min(height, tallest);
+            return style === "rows"
+              ? rows(tide, tall, wrap, label)
+              : style === "spiral"
+                ? spiral(tide, length, tall, hole, rotate)
+                : rings(tide, tall, hole, rotate, wrap, label);
+          }
+          ...marks
+        />
+      </if>
       <@main>
         <choice label="Style" options=["rows", "rings", "spiral"] value:=style/>
       </@main>

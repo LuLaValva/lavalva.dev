@@ -4,7 +4,7 @@ import {
 } from "@neaps/tide-predictor";
 import { DAY, STEP, type Tide } from "./chart";
 
-type Station = {
+export type Station = {
   name: string;
   lat: number;
   lon: number;
@@ -12,39 +12,6 @@ type Station = {
   offsets?: ExtremeOffsets;
   constituents: [name: string, amplitude: number, phase: number][];
 };
-
-const loadStations = async () =>
-  (await import("./stations.json")).default as Station[];
-
-const fold = (text: string) =>
-  text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase();
-
-export async function nearest(lat: number, lon: number) {
-  const cosLat = Math.cos((lat * Math.PI) / 180);
-  const distance = (s: Station) =>
-    (s.lat - lat) ** 2 + ((((s.lon - lon + 540) % 360) - 180) * cosLat) ** 2;
-  return (await loadStations()).reduce((a, b) =>
-    distance(b) < distance(a) ? b : a,
-  );
-}
-
-export async function search(query: string) {
-  const exact = fold(query.trim());
-  const words = exact.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-  const rank = (name: string) =>
-    name === exact ? 0 : name.startsWith(words[0]) ? 1 : 2;
-  return (await loadStations())
-    .map((station) => ({ station, name: fold(station.name) }))
-    .filter(({ name }) => words.length && words.every((w) => name.includes(w)))
-    .sort(
-      (a, b) => rank(a.name) - rank(b.name) || a.name.length - b.name.length,
-    )
-    .slice(0, 8)
-    .map(({ station }) => station);
-}
 
 function wallClock(time: number, timeZone: string) {
   return Date.parse(

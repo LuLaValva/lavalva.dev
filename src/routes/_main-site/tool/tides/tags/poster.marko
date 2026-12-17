@@ -1,5 +1,5 @@
 import type { Found } from "../+middleware";
-import type { Marks, Tide } from "../chart";
+import type { Marks } from "../chart";
 
 export interface Input {
   found: NonNullable<Found>;
@@ -9,7 +9,7 @@ export interface Input {
   daily?: boolean;
   main: Marko.AttrTag<{ content: Marko.Body }>;
   shape: Marko.AttrTag<{ content: Marko.Body }>;
-  content: Marko.Body<[Tide, Marks]>;
+  content: Marko.Body<[Marks]>;
 }
 
 static const WIDTH = 600;
@@ -156,7 +156,7 @@ static function degrees(value: number, positive: string, negative: string) {
       height=chart
       style=`--ink:${ink};--paper:${background};--months:${monthColor};--outer:${dayColor};--inner:${innerDayColor};--times:${timeColor}`
     >
-      <${input.content}(found.tide, marks)/>
+      <${input.content}(marks)/>
     </svg>
     <if=text !== "off">
       <g
