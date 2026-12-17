@@ -39,7 +39,15 @@ static function relocate(place: Record<string, string>) {
       placeholder="Town or harbor"
       value=found?.name ?? q
     >
-    <input type="number" name="year" aria-label="Year" value=year>
+    <input
+      type="number"
+      name="year"
+      aria-label="Year"
+      min=1900
+      max=2100
+      required
+      value=year
+    >
     <button>Go</button>
     <button
       type="button"

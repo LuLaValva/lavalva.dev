@@ -142,7 +142,11 @@ static function degrees(value: number, positive: string, negative: string) {
   }
 </html-style>
 <div class="poster-page">
-  <svg class="poster" viewBox=`0 0 ${WIDTH} ${height}`>
+  <svg
+    class="poster"
+    viewBox=`0 0 ${WIDTH} ${height}`
+    style=`--fit:${(85 * WIDTH) / height}vh`
+  >
     <rect width=WIDTH height=height fill=background/>
     <svg
       x=(WIDTH - chart) / 2
@@ -320,8 +324,7 @@ static function degrees(value: number, positive: string, negative: string) {
   }
 
   .poster {
-    height: min(85vh, 130vw);
-    max-width: 100%;
+    width: min(100%, var(--fit));
     box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.3);
 
     text {
