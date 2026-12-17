@@ -39,13 +39,12 @@ export interface Input {
       background: color-mix(in srgb, currentColor 20%, transparent);
     }
 
-    label:has(:focus-visible) {
-      outline: auto;
-    }
-
     input {
       position: absolute;
-      opacity: 0;
+      inset: 0;
+      margin: 0;
+      appearance: none;
+      cursor: pointer;
     }
   }
 </style>
