@@ -6,6 +6,7 @@ export interface Input {
   year: number;
   dials?: [string, string];
   round?: boolean;
+  daily?: boolean;
   shape: Marko.AttrTag<{ content: Marko.Body }>;
   content: Marko.Body<[Tide, Marks]>;
 }
@@ -35,6 +36,14 @@ static function degrees(value: number, positive: string, negative: string) {
 <let-search/ink="#000000" key="ink"/>
 <let-search/line=1.5 key="line"/>
 <let-search/draw="wave" key="draw"/>
+<let-search/weekdays=false key="weekdays"/>
+<let-search/sunday="#d1495b" key="sunday"/>
+<let-search/monday="#edae49" key="monday"/>
+<let-search/tuesday="#66a182" key="tuesday"/>
+<let-search/wednesday="#00798c" key="wednesday"/>
+<let-search/thursday="#30638e" key="thursday"/>
+<let-search/friday="#6c4f9e" key="friday"/>
+<let-search/saturday="#c2649a" key="saturday"/>
 <let-search/monthFacing="upright" key="monthFacing"/>
 <let-search/dayFacing="upright" key="dayFacing"/>
 <let-search/timeFacing="upright" key="timeFacing"/>
@@ -81,6 +90,10 @@ static function degrees(value: number, positive: string, negative: string) {
 <const/marks={
   line,
   draw,
+  weekColors:
+    input.daily && weekdays
+      ? [sunday, monday, tuesday, wednesday, thursday, friday, saturday]
+      : undefined,
   monthFacing: input.round ? monthFacing : undefined,
   timeFacing: input.round ? timeFacing : undefined,
   months,
@@ -167,7 +180,23 @@ static function degrees(value: number, positive: string, negative: string) {
       <if=draw === "wave">
         <slider label="Width" min=0.25 max=6 step=0.25 value:=line/>
       </if>
-      <field type="color" label="Color" value:=ink/>
+      <if=input.daily>
+        <toggle label="Weekday colors" checked:=weekdays/>
+        <if=weekdays>
+          <fieldset>
+            <field type="color" label="Sun" value:=sunday/>
+            <field type="color" label="Mon" value:=monday/>
+            <field type="color" label="Tue" value:=tuesday/>
+            <field type="color" label="Wed" value:=wednesday/>
+            <field type="color" label="Thu" value:=thursday/>
+            <field type="color" label="Fri" value:=friday/>
+            <field type="color" label="Sat" value:=saturday/>
+          </fieldset>
+        </if>
+      </if>
+      <if=!(input.daily && weekdays)>
+        <field type="color" label="Color" value:=ink/>
+      </if>
     </details>
     <details>
       <summary>Labels</summary>

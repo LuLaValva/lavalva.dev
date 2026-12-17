@@ -66,6 +66,7 @@ static function rotate(point: Point, turn: number) {
   facing === "radial" ? tilt(point, center) : 0>
 
 <const/weight=input.layout().weight ?? 1>
+<const/daily=input.layout().daily>
 
 <svg
   class="tide-chart"
@@ -90,8 +91,13 @@ static function rotate(point: Point, turn: number) {
       )
     />
   </if>
-  <for|d| of=paths>
-    <path class={ ribbon: input.draw === "ribbon" } d=d/>
+  <for|d, i| of=paths>
+    <const/color=daily && input.weekColors?.[(tide.weekday + i) % 7]>
+    <path
+      class={ ribbon: input.draw === "ribbon" }
+      style=color && `${input.draw === "ribbon" ? "fill" : "stroke"}:${color}`
+      d=d
+    />
   </for>
   <for|side| of=SIDES>
     <const/dial=input[side]>

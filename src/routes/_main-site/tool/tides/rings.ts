@@ -11,7 +11,7 @@ export function rings(
   wrap: string,
   labelled = true,
 ): Layout {
-  const { starts, span, breaks, weight, scale, offset, elapsed, index } =
+  const { starts, span, breaks, weight, daily, scale, offset, elapsed, index } =
     wrapping(tide, wrap);
   const last = starts.length - 1;
   const gap = (OUTER * (1 - hole)) / starts.length;
@@ -31,6 +31,7 @@ export function rings(
     month: (month) => polar(CENTER, radius(index(tide.months[month])), rotate),
     breaks,
     weight,
+    daily,
     scale,
     dial: (value, side) =>
       polar(

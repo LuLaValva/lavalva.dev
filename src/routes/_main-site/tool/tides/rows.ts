@@ -12,7 +12,7 @@ export function rows(
   gap: number,
   wrap: string,
 ): Layout {
-  const { starts, span, breaks, weight, scale, offset, elapsed, index } =
+  const { starts, span, breaks, weight, daily, scale, offset, elapsed, index } =
     wrapping(tide, wrap);
   const last = starts.length - 1;
   const unit = BODY / starts.length;
@@ -30,6 +30,7 @@ export function rows(
     month: (month) => [LEFT / 2, y(index(tide.months[month]))],
     breaks,
     weight,
+    daily,
     scale,
     dial: (value, side) => [
       x(offset(value)),

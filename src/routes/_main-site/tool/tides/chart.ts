@@ -8,6 +8,7 @@ export type Extreme = {
 export type Tide = {
   months: number[];
   days: number[];
+  weekday: number;
   levels: number[];
   extremes: Extreme[];
 };
@@ -20,6 +21,7 @@ export type Layout = {
   guide?: (value: number) => [Point, Point];
   center?: Point;
   weight?: number;
+  daily?: boolean;
 };
 
 export type Side = "outer" | "inner";
@@ -27,6 +29,7 @@ export type Dial = { every: number; size: number; facing?: string };
 export type Marks = {
   line?: number;
   draw?: string;
+  weekColors?: string[];
   monthFacing?: string;
   timeFacing?: string;
   months?: boolean;
@@ -62,6 +65,7 @@ export function wrapping({ months, days }: Tide, wrap: string) {
     span,
     breaks,
     weight: Math.sqrt(12 / starts.length),
+    daily: byDay,
     scale: byDay ? HOURS : DAYS,
     offset: (value: number) => (byDay ? value * HOUR : (value - 1) * DAY),
     elapsed(time: number, i: number) {

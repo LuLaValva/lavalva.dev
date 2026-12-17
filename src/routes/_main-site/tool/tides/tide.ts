@@ -85,6 +85,7 @@ export function yearTide(station: Station, year: number): Tide {
   return {
     months,
     days,
+    weekday: new Date(Date.UTC(year, 0, 1)).getUTCDay(),
     levels: levels.map(scale),
     extremes: predictor.getExtremesPrediction(span).map((e) => ({
       time: e.time.getTime(),
