@@ -1,5 +1,5 @@
 export type Point = [number, number];
-export type Extreme = {
+type Extreme = {
   time: number;
   level: number;
   high: boolean;
@@ -23,8 +23,8 @@ export type Layout = {
   weight?: number;
 };
 
-export type Side = "outer" | "inner";
-export type Dial = { every: number; size: number; facing?: string };
+type Side = "outer" | "inner";
+type Dial = { every: number; size: number; facing?: string };
 export type Marks = {
   line: number;
   draw: string;
@@ -46,7 +46,7 @@ export type Marks = {
 };
 
 export const STEP = 30 * 60000;
-export const DAY = 86400000;
+const DAY = 86400000;
 export const SIZE = 600;
 
 const HOUR = 3600000;
