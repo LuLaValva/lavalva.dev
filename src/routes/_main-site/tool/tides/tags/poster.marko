@@ -348,13 +348,8 @@ static function degrees(value: number, positive: string, negative: string) {
     }
   }
   @media print {
-    body * {
-      visibility: hidden;
-    }
-
-    .poster,
-    .poster * {
-      visibility: visible;
+    body :not(:has(.poster), .poster, .poster *) {
+      display: none;
     }
 
     .poster {
