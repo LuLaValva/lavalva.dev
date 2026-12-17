@@ -53,7 +53,11 @@ static function rotate(point: Point, turn: number) {
   return tide.extremes.map((e) => ({
     high: e.high,
     clock: e.clock,
-    point: place(e.time, e.level + (e.high ? distance : -distance)),
+    point: place(
+      e.time,
+      (input.timeAlign === "row" ? 0.5 : e.level) +
+        (e.high ? distance : -distance),
+    ),
   }));
 })()>
 <const/shown=marks.filter(

@@ -45,6 +45,7 @@ export type Marks = {
   handLength?: number;
   handWidth?: number;
   timeDistance?: number;
+  timeAlign?: string;
 };
 
 export const STEP = 30 * 60000;
