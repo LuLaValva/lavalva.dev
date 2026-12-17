@@ -11,7 +11,7 @@
     "preview": "marko-run preview",
     "start": "node --enable-source-maps ./dist/index.mjs",
     "deploy": "marko-run build && wrangler deploy",
-    "tides": "node scripts/generate-tides.mjs",
+    "tides": "node scripts/generate-tides.ts",
     "words": "node scripts/generate-444dle-words.mjs"
   },
   "dependencies": {

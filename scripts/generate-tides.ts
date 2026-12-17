@@ -1,16 +1,16 @@
 import { writeFile } from "node:fs/promises";
-import { stations } from "@neaps/tide-database";
+import { type Station, stations } from "@neaps/tide-database";
 
-const round = (n, places) => Math.round(n * 10 ** places) / 10 ** places;
+const round = (n: number, places: number) => Math.round(n * 10 ** places) / 10 ** places;
 
 const tides = stations.filter(
   (s) => s.kind === "tide" && s.harmonic_constituents?.length,
 );
-const place = (name, s) =>
+const place = (name: string, s: Station) =>
   [name, s.region ?? s.country].filter(Boolean).join(", ");
 const counts = Object.groupBy(tides, (s) => place(s.name, s));
-const label = (s) =>
-  counts[place(s.name, s)].length > 1 && s.context
+const label = (s: Station) =>
+  counts[place(s.name, s)]!.length > 1 && s.context
     ? place(`${s.name} (${s.context})`, s)
     : place(s.name, s);
 
