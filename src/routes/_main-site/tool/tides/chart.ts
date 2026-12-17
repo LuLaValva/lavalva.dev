@@ -144,5 +144,5 @@ export function digital(clock: number, hours: string) {
   const minutes = `${clock % 60}`.padStart(2, "0");
   const hour = Math.floor(clock / 60);
   if (hours === "24h") return `${`${hour}`.padStart(2, "0")}:${minutes}`;
-  return `${hour % 12 || 12}:${minutes}${hour < 12 ? "a" : "p"}`;
+  return `${hour % 12 || 12}:${minutes}`;
 }
