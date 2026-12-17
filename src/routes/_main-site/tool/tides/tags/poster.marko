@@ -116,7 +116,7 @@ static function degrees(value: number, positive: string, negative: string) {
           facing: input.round ? innerDayFacing : undefined,
         }
       : undefined,
-  guides: !!input.dials && guides,
+  guides: !!input.dials && (days || innerDays) && guides,
   times,
   clock,
   hours,
@@ -252,7 +252,9 @@ static function degrees(value: number, positive: string, negative: string) {
             <field type="color" label="Color" value:=innerDayColor/>
           </fieldset>
         </if>
-        <toggle label="Guides" checked:=guides/>
+        <if=days || innerDays>
+          <toggle label="Guides" checked:=guides/>
+        </if>
       </if>
       <choice
         label="Times"
@@ -337,10 +339,6 @@ static function degrees(value: number, positive: string, negative: string) {
     flex-direction: column;
     gap: 0.5rem;
     width: 18rem;
-
-    h1 {
-      margin: 0;
-    }
 
     details {
       display: flex;

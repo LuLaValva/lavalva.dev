@@ -1,6 +1,6 @@
 import { rings } from "./rings";
-import { ROWS, rows } from "./rows";
-import { SPIRAL, spiral } from "./spiral";
+import { rows } from "./rows";
+import { spiral } from "./spiral";
 
 static function relocate(place: Record<string, string>) {
   const params = new URLSearchParams(location.search);
@@ -14,11 +14,12 @@ static function relocate(place: Record<string, string>) {
 <const/{ q, year }=$global.data>
 <let-search/style="rings" key="style"/>
 <let-search/height=0.8 key="height"/>
-<let-search/gap=ROWS.gap key="gap"/>
 <let-search/hole=0.3 key="hole"/>
-<let-search/length=SPIRAL.length key="length"/>
+<let-search/length=30 key="length"/>
 <let-search/rotate=0 key="rotate"/>
 <let-search/wrap="month" key="wrap"/>
+<const/daily=style !== "spiral" && wrap === "day">
+<const/tallest=daily ? 20 : 4>
 
 <h1>Tide Graph Generator</h1>
 <await|found|=$global.data.found>
@@ -77,7 +78,7 @@ static function relocate(place: Record<string, string>) {
       found=found
       year=year
       round=style !== "rows"
-      daily=style !== "spiral" && wrap === "day"
+      daily=daily
       dials=(
         style === "spiral"
           ? undefined
@@ -91,10 +92,17 @@ static function relocate(place: Record<string, string>) {
         tide=tide
         layout=() =>
           style === "rows"
-            ? rows(tide, height, gap, wrap)
+            ? rows(tide, Math.min(height, tallest), wrap)
             : style === "spiral"
-              ? spiral(tide, length, height, hole, rotate)
-              : rings(tide, height, hole, rotate, wrap, marks.months)
+              ? spiral(tide, length, Math.min(height, tallest), hole, rotate)
+              : rings(
+                  tide,
+                  Math.min(height, tallest),
+                  hole,
+                  rotate,
+                  wrap,
+                  marks.months,
+                )
         ...marks
       />
       <@shape>
@@ -105,20 +113,11 @@ static function relocate(place: Record<string, string>) {
         <if=style !== "spiral">
           <choice label="Wrap" options=["month", "day"] value:=wrap/>
         </if>
-        <slider
-          label="Height"
-          min=0.1
-          max=style !== "spiral" && wrap === "day" ? 20 : 4
-          step=0.05
-          value:=height
-        />
-        <if=style === "rows">
-          <slider label="Gap" min=0 max=1 step=0.05 value:=gap/>
-        </if>
-        <else>
+        <slider label="Height" min=0.1 max=tallest step=0.05 value:=height/>
+        <if=style !== "rows">
           <slider label="Hole" min=0 max=0.9 step=0.05 value:=hole/>
           <slider label="Rotate" min=0 max=1 step=0.01 value:=rotate/>
-        </else>
+        </if>
       </@shape>
     </poster>
   </if>

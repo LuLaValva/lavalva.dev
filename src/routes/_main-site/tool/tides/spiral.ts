@@ -1,7 +1,5 @@
 import { type Layout, SIZE, type Tide, polar } from "./chart";
 
-export const SPIRAL = { length: 30 };
-
 const CENTER = SIZE / 2;
 const OUTER = CENTER - 10;
 

@@ -21,31 +21,30 @@ export type Layout = {
   guide?: (value: number) => [Point, Point];
   center?: Point;
   weight?: number;
-  daily?: boolean;
 };
 
 export type Side = "outer" | "inner";
 export type Dial = { every: number; size: number; facing?: string };
 export type Marks = {
-  line?: number;
-  draw?: string;
+  line: number;
+  draw: string;
   weekColors?: string[];
   monthFacing?: string;
   timeFacing?: string;
-  months?: boolean;
-  monthStyle?: string;
-  monthSize?: number;
+  months: boolean;
+  monthStyle: string;
+  monthSize: number;
   outer?: Dial;
   inner?: Dial;
-  guides?: boolean;
-  times?: string;
-  clock?: string;
-  hours?: string;
-  timeSize?: number;
-  handLength?: number;
-  handWidth?: number;
-  timeDistance?: number;
-  timeAlign?: string;
+  guides: boolean;
+  times: string;
+  clock: string;
+  hours: string;
+  timeSize: number;
+  handLength: number;
+  handWidth: number;
+  timeDistance: number;
+  timeAlign: string;
 };
 
 export const STEP = 30 * 60000;
@@ -66,7 +65,6 @@ export function wrapping({ months, days }: Tide, wrap: string) {
     span,
     breaks,
     weight: Math.sqrt(12 / starts.length),
-    daily: byDay,
     scale: byDay ? HOURS : DAYS,
     offset: (value: number) => (byDay ? value * HOUR : (value - 1) * DAY),
     elapsed(time: number, i: number) {

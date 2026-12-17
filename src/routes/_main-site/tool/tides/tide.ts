@@ -31,7 +31,7 @@ export async function nearest(lat: number, lon: number) {
   );
 }
 
-export async function search(query: string, limit = 8) {
+export async function search(query: string) {
   const exact = fold(query.trim());
   const words = exact.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
   const rank = (name: string) =>
@@ -42,7 +42,7 @@ export async function search(query: string, limit = 8) {
     .sort(
       (a, b) => rank(a.name) - rank(b.name) || a.name.length - b.name.length,
     )
-    .slice(0, limit)
+    .slice(0, 8)
     .map(({ station }) => station);
 }
 

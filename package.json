@@ -6,11 +6,11 @@
   "type": "module",
   "scripts": {
     "build": "marko-run build",
-    "deploy": "marko-run build && wrangler deploy",
     "dev": "marko-run",
     "icons": "node scripts/generate-icons.mjs",
     "preview": "marko-run preview",
     "start": "node --enable-source-maps ./dist/index.mjs",
+    "deploy": "marko-run build && wrangler deploy",
     "tides": "node scripts/generate-tides.mjs",
     "words": "node scripts/generate-444dle-words.mjs"
   },
