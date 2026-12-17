@@ -16,11 +16,10 @@ export interface Input extends Marks {
   layout: () => Layout;
 }
 
-static const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
 static const SIDES = ["outer", "inner"] as const;
 
-static function shows(dial: Dial | undefined, day: number) {
-  return !!dial && (day === 1 || day % dial.every === 0);
+static function shows(dial: Dial | undefined, value: number, scale: number[]) {
+  return !!dial && (value === scale[0] || value % dial.every === 0);
 }
 
 static function rotate(point: Point, turn: number) {
@@ -30,20 +29,23 @@ static function rotate(point: Point, turn: number) {
 }
 
 <const/{ tide }=input>
-<const/paths=trace(tide, input.layout())>
+<const/paths=trace(tide, input.layout(), input.draw === "ribbon")>
 <const/center=input.layout().center>
 <const/monthPoints=Array.from({ length: 12 }, (_, month) =>
   input.layout().month(month),
 )>
 <const/dials=(() => {
-  const { dial, guide } = input.layout();
-  if (!dial || !guide) return [];
-  return DAYS.map((day) => ({
-    day,
-    outer: dial(day, "outer"),
-    inner: dial(day, "inner"),
-    guide: guide(day),
-  }));
+  const { scale, dial, guide } = input.layout();
+  if (!scale || !dial || !guide) return { scale: [], entries: [] };
+  return {
+    scale,
+    entries: scale.map((value) => ({
+      value,
+      outer: dial(value, "outer"),
+      inner: dial(value, "inner"),
+      guide: guide(value),
+    })),
+  };
 })()>
 <const/marks=(() => {
   const { place } = input.layout();
@@ -63,14 +65,22 @@ static function rotate(point: Point, turn: number) {
 <const/turn=(point: Point, facing?: string) =>
   facing === "radial" ? tilt(point, center) : 0>
 
-<svg class="tide-chart" viewBox=`0 0 ${SIZE} ${SIZE}` stroke-width=input.line>
+<const/weight=input.layout().weight ?? 1>
+
+<svg
+  class="tide-chart"
+  viewBox=`0 0 ${SIZE} ${SIZE}`
+  stroke-width=(input.line ?? 1.5) * weight
+>
   <if=input.guides>
     <path
       class="guides"
       d=(
-        dials
+        dials.entries
           .filter(
-            ({ day }) => shows(input.outer, day) || shows(input.inner, day),
+            ({ value }) =>
+              shows(input.outer, value, dials.scale) ||
+              shows(input.inner, value, dials.scale),
           )
           .map(
             ({ guide: [[x1, y1], [x2, y2]] }) =>
@@ -81,12 +91,12 @@ static function rotate(point: Point, turn: number) {
     />
   </if>
   <for|d| of=paths>
-    <path d=d/>
+    <path class={ ribbon: input.draw === "ribbon" } d=d/>
   </for>
   <for|side| of=SIDES>
     <const/dial=input[side]>
-    <for|entry| of=dials>
-      <if=dial && shows(dial, entry.day)>
+    <for|entry| of=dials.entries>
+      <if=dial && shows(dial, entry.value, dials.scale)>
         <text
           class=["dial", side]
           x=entry[side][0]
@@ -94,7 +104,7 @@ static function rotate(point: Point, turn: number) {
           font-size=8 * dial.size
           transform=rotate(entry[side], turn(entry[side], dial.facing))
         >
-          ${entry.day}
+          ${entry.value}
         </text>
       </if>
     </for>
@@ -184,6 +194,11 @@ static function rotate(point: Point, turn: number) {
 
     .time {
       fill: var(--times, currentColor);
+    }
+
+    .ribbon {
+      fill: var(--ink, currentColor);
+      stroke: none;
     }
 
     .hands {

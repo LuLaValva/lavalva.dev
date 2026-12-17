@@ -36,6 +36,6 @@ export function spiral(
     place,
     month: (month) => place(months[month], 0.5),
     center: [CENTER, CENTER],
-    continuous: true,
+    breaks: [months[0], months[12]],
   };
 }

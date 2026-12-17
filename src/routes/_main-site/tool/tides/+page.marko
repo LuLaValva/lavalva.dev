@@ -18,6 +18,7 @@ static function relocate(place: Record<string, string>) {
 <let-search/hole=0.3 key="hole"/>
 <let-search/length=SPIRAL.length key="length"/>
 <let-search/rotate=0 key="rotate"/>
+<let-search/wrap="month" key="wrap"/>
 
 <h1>Tide Graph Generator</h1>
 <await|found|=$global.data.found>
@@ -76,22 +77,23 @@ static function relocate(place: Record<string, string>) {
       found=found
       year=year
       round=style !== "rows"
-      sides=(
-        style === "rows"
-          ? ["top", "bottom"]
-          : style === "rings"
-            ? ["outside", "inside"]
-            : undefined
+      dials=(
+        style === "spiral"
+          ? undefined
+          : [
+              `${wrap === "day" ? "Hours" : "Days"} (${style === "rows" ? "top" : "outside"})`,
+              `${wrap === "day" ? "Hours" : "Days"} (${style === "rows" ? "bottom" : "inside"})`,
+            ]
       )
     >
       <chart
         tide=tide
         layout=() =>
           style === "rows"
-            ? rows(tide, height, gap)
+            ? rows(tide, height, gap, wrap)
             : style === "spiral"
               ? spiral(tide, length, height, hole, rotate)
-              : rings(tide, height, hole, rotate, marks.months)
+              : rings(tide, height, hole, rotate, wrap, marks.months)
         ...marks
       />
       <@shape>
@@ -99,7 +101,16 @@ static function relocate(place: Record<string, string>) {
         <if=style === "spiral">
           <slider label="Length" min=4 max=100 step=1 value:=length/>
         </if>
-        <slider label="Height" min=0.1 max=4 step=0.05 value:=height/>
+        <if=style !== "spiral">
+          <choice label="Wrap" options=["month", "day"] value:=wrap/>
+        </if>
+        <slider
+          label="Height"
+          min=0.1
+          max=style !== "spiral" && wrap === "day" ? 20 : 4
+          step=0.05
+          value:=height
+        />
         <if=style === "rows">
           <slider label="Gap" min=0 max=1 step=0.05 value:=gap/>
         </if>

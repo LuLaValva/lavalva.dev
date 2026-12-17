@@ -4,7 +4,7 @@ import type { Marks, Tide } from "../chart";
 export interface Input {
   found: NonNullable<Found>;
   year: number;
-  sides?: [string, string];
+  dials?: [string, string];
   round?: boolean;
   shape: Marko.AttrTag<{ content: Marko.Body }>;
   content: Marko.Body<[Tide, Marks]>;
@@ -34,6 +34,7 @@ static function degrees(value: number, positive: string, negative: string) {
 <let-search/background="#ffffff" key="background"/>
 <let-search/ink="#000000" key="ink"/>
 <let-search/line=1.5 key="line"/>
+<let-search/draw="wave" key="draw"/>
 <let-search/monthFacing="upright" key="monthFacing"/>
 <let-search/dayFacing="upright" key="dayFacing"/>
 <let-search/timeFacing="upright" key="timeFacing"/>
@@ -79,13 +80,14 @@ static function degrees(value: number, positive: string, negative: string) {
 <const/textTop=edge + chart + (height - 2 * edge - chart - block) / 2>
 <const/marks={
   line,
+  draw,
   monthFacing: input.round ? monthFacing : undefined,
   timeFacing: input.round ? timeFacing : undefined,
   months,
   monthStyle,
   monthSize,
   outer:
-    input.sides && days
+    input.dials && days
       ? {
           every: dayEvery,
           size: daySize,
@@ -93,14 +95,14 @@ static function degrees(value: number, positive: string, negative: string) {
         }
       : undefined,
   inner:
-    input.sides && innerDays
+    input.dials && innerDays
       ? {
           every: innerDayEvery,
           size: innerDaySize,
           facing: input.round ? innerDayFacing : undefined,
         }
       : undefined,
-  guides: !!input.sides && guides,
+  guides: !!input.dials && guides,
   times,
   clock,
   hours,
@@ -161,7 +163,10 @@ static function degrees(value: number, positive: string, negative: string) {
     </details>
     <details>
       <summary>Line</summary>
-      <slider label="Width" min=0.25 max=6 step=0.25 value:=line/>
+      <choice label="Draw" options=["wave", "ribbon"] value:=draw/>
+      <if=draw === "wave">
+        <slider label="Width" min=0.25 max=6 step=0.25 value:=line/>
+      </if>
       <field type="color" label="Color" value:=ink/>
     </details>
     <details>
@@ -185,11 +190,11 @@ static function degrees(value: number, positive: string, negative: string) {
           <field type="color" label="Color" value:=monthColor/>
         </fieldset>
       </if>
-      <if=input.sides>
-        <toggle label=`Days (${input.sides[0]})` checked:=days/>
+      <if=input.dials>
+        <toggle label=(input.dials[0]) checked:=days/>
         <if=days>
           <fieldset>
-            <slider label="Every" min=1 max=10 step=1 value:=dayEvery/>
+            <slider label="Every" min=1 max=12 step=1 value:=dayEvery/>
             <slider label="Size" min=0.5 max=3 step=0.1 value:=daySize/>
             <if=input.round>
               <choice
@@ -201,10 +206,10 @@ static function degrees(value: number, positive: string, negative: string) {
             <field type="color" label="Color" value:=dayColor/>
           </fieldset>
         </if>
-        <toggle label=`Days (${input.sides[1]})` checked:=innerDays/>
+        <toggle label=(input.dials[1]) checked:=innerDays/>
         <if=innerDays>
           <fieldset>
-            <slider label="Every" min=1 max=10 step=1 value:=innerDayEvery/>
+            <slider label="Every" min=1 max=12 step=1 value:=innerDayEvery/>
             <slider label="Size" min=0.5 max=3 step=0.1 value:=innerDaySize/>
             <if=input.round>
               <choice

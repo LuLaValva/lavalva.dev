@@ -1,4 +1,4 @@
-import { DAY, type Layout, SIZE, type Tide, monthIndex } from "./chart";
+import { type Layout, SIZE, type Tide, wrapping } from "./chart";
 
 export const ROWS = { gap: 0.2 };
 
@@ -6,30 +6,38 @@ const LEFT = 16;
 const EDGE = 16;
 const BODY = SIZE - 2 * EDGE;
 
-export function rows({ months }: Tide, height: number, gap: number): Layout {
-  const unit = BODY / 12;
-  const pitch = unit * (height + gap);
-  const first = EDGE + (BODY - pitch * 11) / 2;
-  const x = (days: number) => LEFT + (days / 31) * (SIZE - LEFT);
-  const y = (month: number) => first + pitch * month;
+export function rows(
+  tide: Tide,
+  height: number,
+  gap: number,
+  wrap: string,
+): Layout {
+  const { starts, span, breaks, weight, scale, offset, elapsed, index } =
+    wrapping(tide, wrap);
+  const last = starts.length - 1;
+  const unit = BODY / starts.length;
+  const pitch = Math.min(unit * (height + gap), (BODY - unit * height) / last);
+  const first = EDGE + (BODY - pitch * last) / 2;
+  const x = (elapsed: number) => LEFT + (elapsed / span) * (SIZE - LEFT);
+  const y = (row: number) => first + pitch * row;
+  const top = first - (unit * height) / 2;
+  const bottom = y(last) + (unit * height) / 2;
   return {
     place(time, level) {
-      const month = monthIndex(months, time);
-      return [
-        x((time - months[month]) / DAY),
-        y(month) - unit * height * (level - 0.5),
-      ];
+      const row = index(time);
+      return [x(elapsed(time, row)), y(row) - unit * height * (level - 0.5)];
     },
-    month: (month) => [LEFT / 2, y(month)],
-    dial: (day, side) => [
-      x(day - 1),
-      side === "outer"
-        ? first - unit * (height / 2 + 0.35)
-        : y(11) + unit * (height / 2 + 0.35),
+    month: (month) => [LEFT / 2, y(index(tide.months[month]))],
+    breaks,
+    weight,
+    scale,
+    dial: (value, side) => [
+      x(offset(value)),
+      side === "outer" ? top - 8 : bottom + 8,
     ],
-    guide: (day) => [
-      [x(day - 1), first - (unit * height) / 2],
-      [x(day - 1), y(11) + (unit * height) / 2],
+    guide: (value) => [
+      [x(offset(value)), top],
+      [x(offset(value)), bottom],
     ],
   };
 }

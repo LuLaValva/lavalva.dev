@@ -14,16 +14,19 @@ export type Tide = {
 export type Layout = {
   place: (time: number, level: number) => Point;
   month: (month: number) => Point;
-  dial?: (day: number, side: Side) => Point;
-  guide?: (day: number) => [Point, Point];
+  breaks: number[];
+  scale?: number[];
+  dial?: (value: number, side: Side) => Point;
+  guide?: (value: number) => [Point, Point];
   center?: Point;
-  continuous?: boolean;
+  weight?: number;
 };
 
 export type Side = "outer" | "inner";
 export type Dial = { every: number; size: number; facing?: string };
 export type Marks = {
   line?: number;
+  draw?: string;
   monthFacing?: string;
   timeFacing?: string;
   months?: boolean;
@@ -45,14 +48,34 @@ export const STEP = 30 * 60000;
 export const DAY = 86400000;
 export const SIZE = 600;
 
-export function monthIndex(months: number[], time: number) {
-  return Math.max(
-    0,
-    Math.min(
-      11,
-      months.findLastIndex((start) => start <= time),
-    ),
-  );
+const HOUR = 3600000;
+const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
+const HOURS = Array.from({ length: 24 }, (_, i) => i);
+
+export function wrapping({ months, days }: Tide, wrap: string) {
+  const byDay = wrap === "day";
+  const starts = byDay ? days : months.slice(0, 12);
+  const span = byDay ? DAY : 31 * DAY;
+  const breaks = [...starts, months[12]];
+  return {
+    starts,
+    span,
+    breaks,
+    weight: Math.sqrt(12 / starts.length),
+    scale: byDay ? HOURS : DAYS,
+    offset: (value: number) => (byDay ? value * HOUR : (value - 1) * DAY),
+    elapsed(time: number, i: number) {
+      const length = byDay ? breaks[i + 1] - starts[i] : span;
+      return ((time - starts[i]) / length) * span;
+    },
+    index(time: number) {
+      let i = Math.floor((time - starts[0]) / span);
+      i = Math.max(0, Math.min(starts.length - 1, i));
+      while (i > 0 && starts[i] > time) i--;
+      while (i < starts.length - 1 && starts[i + 1] <= time) i++;
+      return i;
+    },
+  };
 }
 
 export function polar(center: number, radius: number, turn: number): Point {
@@ -74,16 +97,23 @@ function path(points: Point[]) {
     .join("");
 }
 
-export function trace({ months, levels }: Tide, layout: Layout) {
-  const point = (level: number, i: number) =>
-    layout.place(months[0] + i * STEP, level);
-  if (layout.continuous) return [path(levels.map(point))];
-  return months.slice(0, 12).map((start, month) => {
+export function trace(
+  { months, levels }: Tide,
+  { breaks, place }: Layout,
+  ribbon = false,
+) {
+  return breaks.slice(0, -1).map((start, i) => {
     const first = Math.ceil((start - months[0]) / STEP);
-    const end = Math.ceil((months[month + 1] - months[0]) / STEP);
-    return path(
-      levels.slice(first, end).map((level, i) => point(level, first + i)),
-    );
+    const end = Math.ceil((breaks[i + 1] - months[0]) / STEP);
+    const samples = levels
+      .slice(first, end)
+      .map((level, j): Point => [months[0] + (first + j) * STEP, level]);
+    if (end < levels.length) samples.push([breaks[i + 1] - 1, levels[end]]);
+    if (!ribbon)
+      return path(samples.map(([time, level]) => place(time, level)));
+    const top = samples.map(([time, level]) => place(time, 0.5 + level / 2));
+    const bottom = samples.map(([time, level]) => place(time, 0.5 - level / 2));
+    return `${path([...top, ...bottom.reverse()])}Z`;
   });
 }
 
