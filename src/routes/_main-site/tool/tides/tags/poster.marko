@@ -98,6 +98,10 @@ static function degrees(value: number, positive: string, negative: string) {
 <const/outer=every(input.daily ? hours : days)>
 <const/inner=every(input.daily ? innerHours : innerDays)>
 <const/marks={
+  ink,
+  paper: background,
+  monthColor,
+  timeColor,
   line,
   draw,
   weekColors:
@@ -108,13 +112,16 @@ static function degrees(value: number, positive: string, negative: string) {
   timeFacing,
   months: months === "off" ? undefined : months,
   monthSize,
-  outer: outer ? { every: outer, size: daySize, facing: dayFacing } : undefined,
+  outer: outer
+    ? { every: outer, size: daySize, facing: dayFacing, color: dayColor }
+    : undefined,
   inner:
     input.dials?.[1] && inner
       ? {
           every: inner,
           size: innerDaySize,
           facing: innerDayFacing,
+          color: innerDayColor,
         }
       : undefined,
   guides: every(input.daily ? hourGuides : guides),
@@ -132,19 +139,12 @@ static function degrees(value: number, positive: string, negative: string) {
     size: ${WIDTH}px ${height}px;
     margin: 0;
   }
-
-  @media print {
-    html:root,
-    html:root body {
-      background: ${background};
-      print-color-adjust: exact;
-    }
-  }
 </html-style>
 <div class="poster-page">
   <svg
     class="poster"
     viewBox=`0 0 ${WIDTH} ${height}`
+    text-anchor="middle"
     style=`--fit:${(85 * WIDTH) / height}vh`
   >
     <rect width=WIDTH height=height fill=background/>
@@ -154,7 +154,6 @@ static function degrees(value: number, positive: string, negative: string) {
       y=edge
       width=chart
       height=chart
-      style=`--ink:${ink};--paper:${background};--months:${monthColor};--outer:${dayColor};--inner:${innerDayColor};--times:${timeColor}`
     >
       <${input.content}(marks)/>
     </svg>
@@ -162,7 +161,10 @@ static function degrees(value: number, positive: string, negative: string) {
       <g
         fill=textColor
         font-family=FONTS[text]
-        class={ uppercase: textCase === "upper" }
+        style=(
+          textCase === "upper" &&
+          "text-transform:uppercase;letter-spacing:0.15em"
+        )
       >
         <text x=WIDTH / 2 y=textTop + 50 * textSize font-size=28 * textSize>
           ${heading || found.name}
@@ -331,16 +333,6 @@ static function degrees(value: number, positive: string, negative: string) {
 
   .poster {
     width: min(100%, var(--fit));
-    box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.3);
-
-    text {
-      text-anchor: middle;
-    }
-
-    .uppercase {
-      text-transform: uppercase;
-      letter-spacing: 0.15em;
-    }
   }
 
   @media (min-width: 60rem) {
@@ -366,7 +358,6 @@ static function degrees(value: number, positive: string, negative: string) {
     }
 
     summary {
-      cursor: pointer;
       font-weight: bold;
     }
 
@@ -405,10 +396,6 @@ static function degrees(value: number, positive: string, negative: string) {
       margin: 0;
       font: inherit;
     }
-
-    :is(details, fieldset) > label > input {
-      padding: 0 0.25rem;
-    }
   }
 
   @media print {
@@ -421,8 +408,6 @@ static function degrees(value: number, positive: string, negative: string) {
       inset: 0;
       width: 100%;
       height: 100%;
-      box-shadow: none;
-      print-color-adjust: exact;
     }
   }
 </style>

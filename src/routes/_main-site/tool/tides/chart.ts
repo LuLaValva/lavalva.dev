@@ -24,8 +24,12 @@ export type Layout = {
 };
 
 type Side = "outer" | "inner";
-type Dial = { every: number; size: number; facing?: string };
+type Dial = { every: number; size: number; facing: string; color: string };
 export type Marks = {
+  ink: string;
+  paper: string;
+  monthColor: string;
+  timeColor: string;
   line: number;
   draw: string;
   weekColors?: string[];

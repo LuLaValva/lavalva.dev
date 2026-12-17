@@ -77,13 +77,17 @@ static function rotate(point: Point, turn: number) {
 <const/weight=input.layout().weight ?? 1>
 
 <svg
-  class="tide-chart"
   viewBox=`0 0 ${SIZE} ${SIZE}`
+  overflow="visible"
+  fill="none"
+  stroke=input.ink
   stroke-width=input.line * weight
+  stroke-linecap="round"
 >
   <if=input.guides>
     <path
-      class="guides"
+      stroke-width=0.3
+      opacity=0.3
       d=(
         dials.entries
           .filter(({ value }) => shows(input.guides, value, dials.scale))
@@ -96,10 +100,10 @@ static function rotate(point: Point, turn: number) {
     />
   </if>
   <for|d, i| of=paths>
-    <const/color=input.weekColors?.[(tide.weekday + i) % 7]>
+    <const/color=input.weekColors?.[(tide.weekday + i) % 7] ?? input.ink>
     <path
-      class={ ribbon: input.draw === "ribbon" }
-      style=color && `${input.draw === "ribbon" ? "fill" : "stroke"}:${color}`
+      fill=input.draw === "ribbon" ? color : "none"
+      stroke=input.draw === "ribbon" ? "none" : color
       d=d
     />
   </for>
@@ -108,7 +112,11 @@ static function rotate(point: Point, turn: number) {
     <for|entry| of=dials.entries>
       <if=dial && shows(dial.every, entry.value, dials.scale)>
         <text
-          class=["dial", side]
+          fill=dial.color
+          stroke=input.paper
+          stroke-width=3
+          paint-order="stroke"
+          dominant-baseline="central"
           x=entry[side][0]
           y=entry[side][1]
           font-size=8 * dial.size
@@ -122,7 +130,11 @@ static function rotate(point: Point, turn: number) {
   <if=input.months>
     <for|point, month| of=monthPoints>
       <text
-        class="month"
+        fill=input.monthColor
+        stroke=input.paper
+        stroke-width=3
+        paint-order="stroke"
+        dominant-baseline="central"
         x=point[0]
         y=point[1]
         font-size=8 * input.monthSize
@@ -141,7 +153,9 @@ static function rotate(point: Point, turn: number) {
   <if=input.clock !== "analog">
     <for|{ clock, point }| of=shown>
       <text
-        class="time"
+        fill=input.timeColor
+        stroke="none"
+        dominant-baseline="central"
         x=point[0]
         y=point[1]
         font-size=3 * input.timeSize
@@ -153,7 +167,7 @@ static function rotate(point: Point, turn: number) {
   </if>
   <else>
     <path
-      class="hands"
+      stroke=input.timeColor
       stroke-width=input.handWidth
       d=(
         shown
@@ -170,54 +184,3 @@ static function rotate(point: Point, turn: number) {
     />
   </else>
 </svg>
-
-<style>
-  .tide-chart {
-    overflow: visible;
-    fill: none;
-    stroke: var(--ink);
-    stroke-linecap: round;
-
-    text {
-      stroke: none;
-      dominant-baseline: central;
-    }
-
-    .month,
-    .dial {
-      paint-order: stroke;
-      stroke: var(--paper);
-      stroke-width: 3px;
-    }
-
-    .month {
-      fill: var(--months);
-    }
-
-    .outer {
-      fill: var(--outer);
-    }
-
-    .inner {
-      fill: var(--inner);
-    }
-
-    .guides {
-      stroke-width: 0.3;
-      opacity: 0.3;
-    }
-
-    .time {
-      fill: var(--times);
-    }
-
-    .ribbon {
-      fill: var(--ink);
-      stroke: none;
-    }
-
-    .hands {
-      stroke: var(--times);
-    }
-  }
-</style>
