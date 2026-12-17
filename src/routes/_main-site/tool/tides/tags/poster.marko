@@ -370,6 +370,7 @@ static function degrees(value: number, positive: string, negative: string) {
     width: 20rem;
     max-width: 100%;
     font-size: 0.9rem;
+    --label: 6rem;
 
     details {
       border-top: 1px solid;
@@ -386,7 +387,8 @@ static function degrees(value: number, positive: string, negative: string) {
       margin-bottom: 0.25rem;
     }
 
-    fieldset {
+    fieldset:not(.choice) {
+      --label: 4.5rem;
       margin: 0 0 0 1.5rem;
       padding: 0;
       border: none;
@@ -398,19 +400,17 @@ static function degrees(value: number, positive: string, negative: string) {
       align-items: center;
       min-height: 2rem;
 
-      span {
+      > span {
         flex: none;
-        width: 6rem;
+        width: var(--label);
       }
 
-      input,
-      select {
+      input {
         font: inherit;
         margin: 0;
       }
 
-      input:not([type="checkbox"]),
-      select {
+      input:not([type="checkbox"], [type="radio"]) {
         flex: 1;
         min-width: 0;
       }
@@ -419,10 +419,6 @@ static function degrees(value: number, positive: string, negative: string) {
         height: 1.5rem;
         padding: 0;
       }
-    }
-
-    fieldset span {
-      width: 4.5rem;
     }
   }
   @media print {

@@ -5,11 +5,73 @@ export interface Input {
   valueChange: (value: string) => void;
 }
 
-<label>
-  <span>${input.label}</span>
-  <select value:=input.value>
+<id/name>
+<fieldset class="choice">
+  <legend>${input.label}</legend>
+  <div class="segments">
     <for|option| of=input.options>
-      <option value=option>${option[0].toUpperCase() + option.slice(1)}</option>
+      <label>
+        <input type="radio" name=name value=option checkedValue:=input.value>
+        ${option[0].toUpperCase() + option.slice(1)}
+      </label>
     </for>
-  </select>
-</label>
+  </div>
+</fieldset>
+
+<style>
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2rem;
+    margin: 0;
+    padding: 0;
+    border: none;
+
+    legend {
+      float: left;
+      flex: none;
+      width: var(--label);
+      padding: 0;
+    }
+
+    .segments {
+      display: flex;
+      flex: 1;
+      min-width: 0;
+      border: 1px solid;
+      border-radius: 0.25rem;
+      overflow: hidden;
+    }
+
+    .segments > label {
+      display: flex;
+      align-items: center;
+      position: relative;
+      flex: 1;
+      justify-content: center;
+      min-height: 1.5rem;
+      font-size: 0.85em;
+      cursor: pointer;
+    }
+
+    .segments > label + label {
+      border-left: 1px solid;
+    }
+
+    .segments > label:has(:checked) {
+      background: color-mix(in srgb, currentColor 20%, transparent);
+    }
+
+    .segments > label:has(:focus-visible) {
+      outline: 2px solid;
+      outline-offset: -3px;
+    }
+
+    input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+</style>
