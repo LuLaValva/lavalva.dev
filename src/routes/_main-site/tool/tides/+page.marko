@@ -21,7 +21,7 @@ static function relocate(place: Record<string, string>) {
 <const/daily=style !== "spiral" && wrap === "day">
 <const/tallest=daily ? 20 : 4>
 
-<h1>Tide Graph Generator</h1>
+<h1>Tide Chart</h1>
 <await|found|=$global.data.found>
   <form
     method="get"
@@ -92,7 +92,11 @@ static function relocate(place: Record<string, string>) {
           ? undefined
           : [
               `${wrap === "day" ? "Hours" : "Days"} (${style === "rows" ? "top" : "outside"})`,
-              `${wrap === "day" ? "Hours" : "Days"} (${style === "rows" ? "bottom" : "inside"})`,
+              style === "rows"
+                ? `${wrap === "day" ? "Hours" : "Days"} (bottom)`
+                : hole >= 0.15
+                  ? `${wrap === "day" ? "Hours" : "Days"} (inside)`
+                  : undefined,
             ]
       )
     >
@@ -151,5 +155,21 @@ static function relocate(place: Record<string, string>) {
   form,
   .suggest {
     margin-bottom: 1.5rem;
+  }
+
+  form {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem;
+
+    input,
+    button {
+      font: inherit;
+    }
+
+    [name="year"] {
+      width: 5rem;
+    }
   }
 </style>

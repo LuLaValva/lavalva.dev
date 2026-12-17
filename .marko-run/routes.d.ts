@@ -31,7 +31,7 @@ declare module "@marko/run" {
 		"/game": [L1, P12];
 		"/tool": [L1, P13];
 		"/tool/gif": [L1, P14];
-		"/tool/tides": [M2, L1, P15];
+		"/tool/tides": [M2, L1, P15, D1];
 		"/game/444dle": [L4, P16];
 		"/game/reduce": [L5, P17];
 	}> {}
@@ -986,3 +986,5 @@ declare module "../src/routes/game/reduce/+page.marko" {
     export type QUERY = $.HandlerLike<Route, "QUERY">;
   }
 }
+
+type D1 = $.Meta<"D1", typeof import("../src/routes/_main-site/tool/tides/+meta.json")>;

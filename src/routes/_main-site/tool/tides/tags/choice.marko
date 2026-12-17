@@ -9,7 +9,7 @@ export interface Input {
   <span>${input.label}</span>
   <select value:=input.value>
     <for|option| of=input.options>
-      <option value=option>${option}</option>
+      <option value=option>${option[0].toUpperCase() + option.slice(1)}</option>
     </for>
   </select>
 </label>
