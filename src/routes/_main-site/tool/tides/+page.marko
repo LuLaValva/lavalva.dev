@@ -85,7 +85,7 @@ static function relocate(place: Record<string, string>) {
             ? rows(tide, height, gap)
             : style === "spiral"
               ? spiral(tide, length, height, hole, rotate)
-              : rings(tide, height, hole, rotate)
+              : rings(tide, height, hole, rotate, marks.months)
         ...marks
       />
       <@shape>

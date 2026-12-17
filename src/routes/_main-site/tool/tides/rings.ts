@@ -8,10 +8,12 @@ export function rings(
   height: number,
   hole: number,
   rotate: number,
+  labelled = true,
 ): Layout {
   const gap = (OUTER * (1 - hole)) / 12;
   const radius = (month: number) => OUTER * hole + gap * (month + 0.5);
-  const turn = (days: number) => rotate + (days + 0.5) / 32;
+  const span = labelled ? 32 : 31.3;
+  const turn = (days: number) => rotate + (days + (span - 31) / 2) / span;
   return {
     place(time, level) {
       const month = monthIndex(months, time);
