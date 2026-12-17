@@ -1,7 +1,8 @@
 import { writeFile } from "node:fs/promises";
 import { type Station, stations } from "@neaps/tide-database";
 
-const round = (n: number, places: number) => Math.round(n * 10 ** places) / 10 ** places;
+const round = (n: number, places: number) =>
+  Math.round(n * 10 ** places) / 10 ** places;
 
 const tides = stations.filter(
   (s) => s.kind === "tide" && s.harmonic_constituents?.length,
