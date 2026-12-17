@@ -20,6 +20,7 @@ static function relocate(place: Record<string, string>) {
 <let-search/wrap="month" key="wrap"/>
 <const/daily=style !== "spiral" && wrap === "day">
 <const/tallest=daily ? 20 : 4>
+<const/unit=wrap === "day" ? "hours" : "days">
 
 <h1>Tide Chart</h1>
 <await|found|=$global.data.found>
@@ -91,11 +92,11 @@ static function relocate(place: Record<string, string>) {
         style === "spiral"
           ? undefined
           : [
-              `${wrap === "day" ? "Hours" : "Days"} (${style === "rows" ? "top" : "outside"})`,
+              `${style === "rows" ? "Top" : "Outer"} ${unit}`,
               style === "rows"
-                ? `${wrap === "day" ? "Hours" : "Days"} (bottom)`
+                ? `Bottom ${unit}`
                 : hole >= 0.15
-                  ? `${wrap === "day" ? "Hours" : "Days"} (inside)`
+                  ? `Inner ${unit}`
                   : undefined,
             ]
       )
@@ -105,11 +106,7 @@ static function relocate(place: Record<string, string>) {
         layout=() => {
           const label = marks.months
             ? marks.monthSize *
-              (marks.monthStyle === "jan"
-                ? 1.6
-                : marks.monthStyle === "1"
-                  ? 1.2
-                  : 1)
+              (marks.months === "jan" ? 1.6 : marks.months === "1" ? 1.2 : 1)
             : 0;
           const tall = Math.min(height, tallest);
           return style === "rows"

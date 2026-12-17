@@ -26,6 +26,14 @@ static const FONTS: Record<string, string> = {
   mono: "ui-monospace, Menlo, monospace",
 };
 
+static const DAY_STEPS = ["off", "1", "2", "5", "10"];
+static const HOUR_STEPS = ["off", "1", "2", "3", "6"];
+static const FACINGS = ["upright", "radial"];
+
+static function every(step: string) {
+  return step === "off" ? undefined : +step;
+}
+
 static function degrees(value: number, positive: string, negative: string) {
   return `${Math.abs(value).toFixed(3)}° ${value < 0 ? negative : positive}`;
 }
@@ -36,7 +44,7 @@ static function degrees(value: number, positive: string, negative: string) {
 <let-search/ink="#000000" key="ink"/>
 <let-search/line=1.5 key="line"/>
 <let-search/draw="wave" key="draw"/>
-<let-search/weekdays=false key="weekdays"/>
+<let-search/colors="one" key="colors"/>
 <let-search/sunday="#d1495b" key="sunday"/>
 <let-search/monday="#edae49" key="monday"/>
 <let-search/tuesday="#66a182" key="tuesday"/>
@@ -44,85 +52,80 @@ static function degrees(value: number, positive: string, negative: string) {
 <let-search/thursday="#30638e" key="thursday"/>
 <let-search/friday="#6c4f9e" key="friday"/>
 <let-search/saturday="#c2649a" key="saturday"/>
-<let-search/monthFacing="upright" key="monthFacing"/>
-<let-search/dayFacing="upright" key="dayFacing"/>
-<let-search/timeFacing="upright" key="timeFacing"/>
-<let-search/months=true key="months"/>
-<let-search/monthStyle="j" key="monthStyle"/>
+<let-search/months="j" key="months"/>
 <let-search/monthSize=1 key="monthSize"/>
+<let-search/monthFacing="upright" key="monthFacing"/>
 <let-search/monthColor="#000000" key="monthColor"/>
-<let-search/days=true key="days"/>
-<let-search/dayEvery=5 key="dayEvery"/>
-<let-search/hourEvery=3 key="hourEvery"/>
+<let-search/days="5" key="days"/>
+<let-search/hours="3" key="hours"/>
 <let-search/daySize=1 key="daySize"/>
+<let-search/dayFacing="upright" key="dayFacing"/>
 <let-search/dayColor="#000000" key="dayColor"/>
-<let-search/innerDays=false key="innerDays"/>
-<let-search/innerDayEvery=5 key="innerDayEvery"/>
-<let-search/innerHourEvery=3 key="innerHourEvery"/>
+<let-search/innerDays="off" key="innerDays"/>
+<let-search/innerHours="off" key="innerHours"/>
 <let-search/innerDaySize=1 key="innerDaySize"/>
 <let-search/innerDayFacing="upright" key="innerDayFacing"/>
 <let-search/innerDayColor="#000000" key="innerDayColor"/>
-<let-search/guides=false key="guides"/>
-<let-search/guideEvery=1 key="guideEvery"/>
+<let-search/guides="off" key="guides"/>
+<let-search/hourGuides="off" key="hourGuides"/>
 <let-search/times="off" key="times"/>
 <let-search/clock="analog" key="clock"/>
-<let-search/hours="24h" key="hours"/>
 <let-search/timeSize=1 key="timeSize"/>
 <let-search/handLength=1 key="handLength"/>
 <let-search/handWidth=0.4 key="handWidth"/>
-<let-search/timeColor="#000000" key="timeColor"/>
-<let-search/timeDistance=0.35 key="timeDistance"/>
 <let-search/timeAlign="line" key="timeAlign"/>
-<let-search/text=true key="text"/>
+<let-search/timeDistance=0.35 key="timeDistance"/>
+<let-search/timeFacing="upright" key="timeFacing"/>
+<let-search/timeColor="#000000" key="timeColor"/>
+<let-search/text="serif" key="text"/>
 <let-search/heading="" key="heading"/>
 <let-search/subheading="" key="subheading"/>
 <let-search/footer="" key="footer"/>
-<let-search/font="serif" key="font"/>
 <let-search/textSize=1 key="textSize"/>
-<let-search/uppercase=false key="uppercase"/>
+<let-search/textCase="normal" key="textCase"/>
 <let-search/textColor="#000000" key="textColor"/>
 
 <const/{ found }=input>
 <const/height=WIDTH * (PAPERS[paper] ?? PAPERS["3:4"])>
 <const/edge=WIDTH * margin>
-<const/block=text ? 130 * textSize : 0>
+<const/block=text !== "off" ? 130 * textSize : 0>
 <const/chart=Math.max(
   60,
   Math.min(WIDTH - 2 * edge, height - 2 * edge - block),
 )>
 <const/textTop=edge + chart + (height - 2 * edge - chart - block) / 2>
+<const/outer=every(input.daily ? hours : days)>
+<const/inner=every(input.daily ? innerHours : innerDays)>
 <const/marks={
   line,
   draw,
   weekColors:
-    input.daily && weekdays
+    input.daily && colors === "weekday"
       ? [sunday, monday, tuesday, wednesday, thursday, friday, saturday]
       : undefined,
   monthFacing: input.round ? monthFacing : undefined,
   timeFacing: input.round ? timeFacing : undefined,
-  months,
-  monthStyle,
+  months: months === "off" ? undefined : months,
   monthSize,
   outer:
-    input.dials && days
+    input.dials && outer
       ? {
-          every: input.daily ? hourEvery : dayEvery,
+          every: outer,
           size: daySize,
           facing: input.round ? dayFacing : undefined,
         }
       : undefined,
   inner:
-    input.dials?.[1] && innerDays
+    input.dials?.[1] && inner
       ? {
-          every: input.daily ? innerHourEvery : innerDayEvery,
+          every: inner,
           size: innerDaySize,
           facing: input.round ? innerDayFacing : undefined,
         }
       : undefined,
-  guides: input.dials && guides ? guideEvery : undefined,
+  guides: input.dials ? every(input.daily ? hourGuides : guides) : undefined,
   times,
   clock,
-  hours,
   timeSize,
   handLength,
   handWidth,
@@ -161,8 +164,12 @@ static function degrees(value: number, positive: string, negative: string) {
     >
       <${input.content}(found.tide, marks)/>
     </svg>
-    <if=text>
-      <g fill=textColor font-family=FONTS[font] class={ uppercase }>
+    <if=text !== "off">
+      <g
+        fill=textColor
+        font-family=FONTS[text]
+        class={ uppercase: textCase === "upper" }
+      >
         <text x=WIDTH / 2 y=textTop + 50 * textSize font-size=28 * textSize>
           ${heading || found.name}
         </text>
@@ -190,89 +197,78 @@ static function degrees(value: number, positive: string, negative: string) {
         <slider label="Width" min=0.25 max=6 step=0.25 value:=line/>
       </if>
       <if=input.daily>
-        <toggle label="Weekday colors" checked:=weekdays/>
-        <if=weekdays>
-          <fieldset>
-            <field type="color" label="Sun" value:=sunday/>
-            <field type="color" label="Mon" value:=monday/>
-            <field type="color" label="Tue" value:=tuesday/>
-            <field type="color" label="Wed" value:=wednesday/>
-            <field type="color" label="Thu" value:=thursday/>
-            <field type="color" label="Fri" value:=friday/>
-            <field type="color" label="Sat" value:=saturday/>
-          </fieldset>
-        </if>
+        <choice label="Colors" options=["one", "weekday"] value:=colors/>
       </if>
-      <if=!(input.daily && weekdays)>
+      <if=input.daily && colors === "weekday">
+        <fieldset>
+          <field type="color" label="Sun" value:=sunday/>
+          <field type="color" label="Mon" value:=monday/>
+          <field type="color" label="Tue" value:=tuesday/>
+          <field type="color" label="Wed" value:=wednesday/>
+          <field type="color" label="Thu" value:=thursday/>
+          <field type="color" label="Fri" value:=friday/>
+          <field type="color" label="Sat" value:=saturday/>
+        </fieldset>
+      </if>
+      <else>
         <field type="color" label="Color" value:=ink/>
-      </if>
+      </else>
     </details>
     <details>
       <summary>Labels</summary>
-      <toggle label="Months" checked:=months/>
-      <if=months>
+      <choice label="Months" options=["off", "j", "jan", "1"] value:=months/>
+      <if=months !== "off">
         <fieldset>
-          <choice label="Format" options=["j", "jan", "1"] value:=monthStyle/>
           <slider label="Size" min=0.5 max=3 step=0.1 value:=monthSize/>
           <if=input.round>
-            <choice
-              label="Facing"
-              options=["upright", "radial"]
-              value:=monthFacing
-            />
+            <choice label="Facing" options=FACINGS value:=monthFacing/>
           </if>
           <field type="color" label="Color" value:=monthColor/>
         </fieldset>
       </if>
       <if=input.dials>
-        <toggle label=(input.dials[0]) checked:=days/>
-        <if=days>
+        <if=input.daily>
+          <choice label=(input.dials[0]) options=HOUR_STEPS value:=hours/>
+        </if>
+        <else>
+          <choice label=(input.dials[0]) options=DAY_STEPS value:=days/>
+        </else>
+        <if=outer>
           <fieldset>
-            <if=input.daily>
-              <slider label="Every" min=1 max=12 step=1 value:=hourEvery/>
-            </if>
-            <else>
-              <slider label="Every" min=1 max=12 step=1 value:=dayEvery/>
-            </else>
             <slider label="Size" min=0.5 max=3 step=0.1 value:=daySize/>
             <if=input.round>
-              <choice
-                label="Facing"
-                options=["upright", "radial"]
-                value:=dayFacing
-              />
+              <choice label="Facing" options=FACINGS value:=dayFacing/>
             </if>
             <field type="color" label="Color" value:=dayColor/>
           </fieldset>
         </if>
         <if=(input.dials[1])>
-          <toggle label=(input.dials[1]) checked:=innerDays/>
+          <if=input.daily>
+            <choice
+              label=(input.dials[1])
+              options=HOUR_STEPS
+              value:=innerHours
+            />
+          </if>
+          <else>
+            <choice label=(input.dials[1]) options=DAY_STEPS value:=innerDays/>
+          </else>
+          <if=inner>
+            <fieldset>
+              <slider label="Size" min=0.5 max=3 step=0.1 value:=innerDaySize/>
+              <if=input.round>
+                <choice label="Facing" options=FACINGS value:=innerDayFacing/>
+              </if>
+              <field type="color" label="Color" value:=innerDayColor/>
+            </fieldset>
+          </if>
         </if>
-        <if=(input.dials[1] && innerDays)>
-          <fieldset>
-            <if=input.daily>
-              <slider label="Every" min=1 max=12 step=1 value:=innerHourEvery/>
-            </if>
-            <else>
-              <slider label="Every" min=1 max=12 step=1 value:=innerDayEvery/>
-            </else>
-            <slider label="Size" min=0.5 max=3 step=0.1 value:=innerDaySize/>
-            <if=input.round>
-              <choice
-                label="Facing"
-                options=["upright", "radial"]
-                value:=innerDayFacing
-              />
-            </if>
-            <field type="color" label="Color" value:=innerDayColor/>
-          </fieldset>
+        <if=input.daily>
+          <choice label="Guides" options=HOUR_STEPS value:=hourGuides/>
         </if>
-        <toggle label="Guides" checked:=guides/>
-        <if=guides>
-          <fieldset>
-            <slider label="Every" min=1 max=12 step=1 value:=guideEvery/>
-          </fieldset>
-        </if>
+        <else>
+          <choice label="Guides" options=DAY_STEPS value:=guides/>
+        </else>
       </if>
       <choice
         label="Times"
@@ -281,23 +277,18 @@ static function degrees(value: number, positive: string, negative: string) {
       />
       <if=times !== "off">
         <fieldset>
-          <choice label="Clock" options=["analog", "digital"] value:=clock/>
-          <if=clock === "digital">
-            <choice label="Hours" options=["24h", "12h"] value:=hours/>
-            <slider label="Size" min=0.5 max=4 step=0.1 value:=timeSize/>
-          </if>
-          <else>
+          <choice label="Clock" options=["analog", "24h", "12h"] value:=clock/>
+          <if=clock === "analog">
             <slider label="Length" min=0.5 max=4 step=0.1 value:=handLength/>
             <slider label="Thickness" min=0.1 max=2 step=0.05 value:=handWidth/>
+          </if>
+          <else>
+            <slider label="Size" min=0.5 max=4 step=0.1 value:=timeSize/>
           </else>
           <choice label="Align" options=["line", "row"] value:=timeAlign/>
           <slider label="Distance" min=0 max=1.5 step=0.05 value:=timeDistance/>
           <if=input.round>
-            <choice
-              label="Facing"
-              options=["upright", "radial"]
-              value:=timeFacing
-            />
+            <choice label="Facing" options=FACINGS value:=timeFacing/>
           </if>
           <field type="color" label="Color" value:=timeColor/>
         </fieldset>
@@ -305,15 +296,20 @@ static function degrees(value: number, positive: string, negative: string) {
     </details>
     <details>
       <summary>Text</summary>
-      <toggle label="Show" checked:=text/>
-      <if=text>
-        <field label="Title" placeholder=found.name value:=heading/>
-        <field label="Subtitle" placeholder="Coordinates" value:=subheading/>
-        <field label="Footer" placeholder=`${input.year}` value:=footer/>
-        <choice label="Font" options=["serif", "sans", "mono"] value:=font/>
-        <slider label="Size" min=0.5 max=2 step=0.05 value:=textSize/>
-        <toggle label="Uppercase" checked:=uppercase/>
-        <field type="color" label="Color" value:=textColor/>
+      <choice
+        label="Text"
+        options=["off", "serif", "sans", "mono"]
+        value:=text
+      />
+      <if=text !== "off">
+        <fieldset>
+          <field label="Title" placeholder=found.name value:=heading/>
+          <field label="Subtitle" placeholder="Coordinates" value:=subheading/>
+          <field label="Footer" placeholder=`${input.year}` value:=footer/>
+          <slider label="Size" min=0.5 max=2 step=0.05 value:=textSize/>
+          <choice label="Case" options=["normal", "upper"] value:=textCase/>
+          <field type="color" label="Color" value:=textColor/>
+        </fieldset>
       </if>
     </details>
     <details>
@@ -406,7 +402,7 @@ static function degrees(value: number, positive: string, negative: string) {
         margin: 0;
       }
 
-      input:not([type="checkbox"], [type="radio"]) {
+      input:not([type="radio"]) {
         flex: 1;
         min-width: 0;
       }

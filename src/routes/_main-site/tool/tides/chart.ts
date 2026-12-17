@@ -31,15 +31,13 @@ export type Marks = {
   weekColors?: string[];
   monthFacing?: string;
   timeFacing?: string;
-  months: boolean;
-  monthStyle: string;
+  months?: string;
   monthSize: number;
   outer?: Dial;
   inner?: Dial;
   guides?: number;
   times: string;
   clock: string;
-  hours: string;
   timeSize: number;
   handLength: number;
   handWidth: number;
@@ -138,9 +136,9 @@ export function tilt([x, y]: Point, center?: Point) {
   return Math.atan2(y - center[1], x - center[0]) / (2 * Math.PI) + 0.25;
 }
 
-export function digital(clock: number, hours: string) {
+export function digital(clock: number, format: string) {
   const minutes = `${clock % 60}`.padStart(2, "0");
   const hour = Math.floor(clock / 60);
-  if (hours === "24h") return `${`${hour}`.padStart(2, "0")}:${minutes}`;
+  if (format === "24h") return `${`${hour}`.padStart(2, "0")}:${minutes}`;
   return `${hour % 12 || 12}:${minutes}`;
 }

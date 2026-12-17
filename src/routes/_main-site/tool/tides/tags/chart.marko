@@ -129,16 +129,16 @@ static function rotate(point: Point, turn: number) {
         transform=rotate(point, turn(point, input.monthFacing))
       >
         ${
-          input.monthStyle === "1"
+          input.months === "1"
             ? month + 1
-            : input.monthStyle === "jan"
+            : input.months === "jan"
               ? MONTHS[month]
               : MONTHS[month][0]
         }
       </text>
     </for>
   </if>
-  <if=input.clock === "digital">
+  <if=input.clock !== "analog">
     <for|{ clock, point }| of=shown>
       <text
         class="time"
@@ -147,7 +147,7 @@ static function rotate(point: Point, turn: number) {
         font-size=3 * input.timeSize
         transform=rotate(point, turn(point, input.timeFacing))
       >
-        ${digital(clock, input.hours)}
+        ${digital(clock, input.clock)}
       </text>
     </for>
   </if>
