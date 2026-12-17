@@ -22,8 +22,6 @@ export interface Input {
   .segments {
     display: flex;
     border: 1px solid;
-    border-radius: 0.25rem;
-    overflow: hidden;
 
     label {
       position: relative;
@@ -42,8 +40,7 @@ export interface Input {
     }
 
     label:has(:focus-visible) {
-      outline: 2px solid;
-      outline-offset: -3px;
+      outline: auto;
     }
 
     input {

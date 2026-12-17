@@ -403,8 +403,11 @@ static function degrees(value: number, positive: string, negative: string) {
       height: 1.5rem;
       box-sizing: border-box;
       margin: 0;
-      padding: 0 0.25rem;
       font: inherit;
+    }
+
+    :is(details, fieldset) > label > input {
+      padding: 0 0.25rem;
     }
   }
 
