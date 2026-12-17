@@ -102,19 +102,22 @@ static function relocate(place: Record<string, string>) {
     >
       <chart
         tide=tide
-        layout=() =>
-          style === "rows"
-            ? rows(tide, Math.min(height, tallest), wrap)
+        layout=() => {
+          const label = marks.months
+            ? marks.monthSize *
+              (marks.monthStyle === "jan"
+                ? 1.6
+                : marks.monthStyle === "1"
+                  ? 1.2
+                  : 1)
+            : 0;
+          const tall = Math.min(height, tallest);
+          return style === "rows"
+            ? rows(tide, tall, wrap, label)
             : style === "spiral"
-              ? spiral(tide, length, Math.min(height, tallest), hole, rotate)
-              : rings(
-                  tide,
-                  Math.min(height, tallest),
-                  hole,
-                  rotate,
-                  wrap,
-                  marks.months,
-                )
+              ? spiral(tide, length, tall, hole, rotate)
+              : rings(tide, tall, hole, rotate, wrap, label);
+        }
         ...marks
       />
       <@shape>

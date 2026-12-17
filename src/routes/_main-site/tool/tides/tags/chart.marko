@@ -16,6 +16,9 @@ export interface Input extends Marks {
 }
 
 static const SIDES = ["outer", "inner"] as const;
+static const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(
+  " ",
+);
 
 static function shows(
   every: number | undefined,
@@ -125,7 +128,13 @@ static function rotate(point: Point, turn: number) {
         font-size=8 * input.monthSize
         transform=rotate(point, turn(point, input.monthFacing))
       >
-        ${input.monthStyle === "number" ? month + 1 : "JFMAMJJASOND"[month]}
+        ${
+          input.monthStyle === "1"
+            ? month + 1
+            : input.monthStyle === "jan"
+              ? MONTHS[month]
+              : MONTHS[month][0]
+        }
       </text>
     </for>
   </if>

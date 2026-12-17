@@ -9,14 +9,14 @@ export function rings(
   hole: number,
   rotate: number,
   wrap: string,
-  labelled: boolean,
+  label: number,
 ): Layout {
   const { starts, span, breaks, weight, scale, offset, elapsed, index } =
     wrapping(tide, wrap);
   const inner = OUTER * hole;
   const pitch = (OUTER - inner) / (starts.length - 1 + height);
   const radius = (ring: number) => inner + pitch * (ring + height / 2);
-  const circle = (span * (labelled ? 32 : 31.3)) / 31;
+  const circle = (span * (31.3 + 0.7 * label)) / 31;
   const turn = (elapsed: number) =>
     rotate + (elapsed + (circle - span) / 2) / circle;
   return {

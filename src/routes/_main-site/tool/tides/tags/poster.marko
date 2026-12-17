@@ -48,7 +48,7 @@ static function degrees(value: number, positive: string, negative: string) {
 <let-search/dayFacing="upright" key="dayFacing"/>
 <let-search/timeFacing="upright" key="timeFacing"/>
 <let-search/months=true key="months"/>
-<let-search/monthStyle="letter" key="monthStyle"/>
+<let-search/monthStyle="j" key="monthStyle"/>
 <let-search/monthSize=1 key="monthSize"/>
 <let-search/monthColor="#000000" key="monthColor"/>
 <let-search/days=true key="days"/>
@@ -212,11 +212,7 @@ static function degrees(value: number, positive: string, negative: string) {
       <toggle label="Months" checked:=months/>
       <if=months>
         <fieldset>
-          <choice
-            label="Format"
-            options=["letter", "number"]
-            value:=monthStyle
-          />
+          <choice label="Format" options=["j", "jan", "1"] value:=monthStyle/>
           <slider label="Size" min=0.5 max=3 step=0.1 value:=monthSize/>
           <if=input.round>
             <choice
