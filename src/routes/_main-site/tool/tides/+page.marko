@@ -15,10 +15,10 @@ static function relocate(place: Record<string, string>) {
 
 <const/{ q, year }=$global.data>
 <let-search/style="rings" key="style"/>
-<let-search/height=0.8 key="height"/>
-<let-search/hole=0.3 key="hole"/>
-<let-search/length=30 key="length"/>
-<let-search/rotate=0 key="rotate"/>
+<let-search/height="0.8" key="height"/>
+<let-search/hole="0.3" key="hole"/>
+<let-search/length="30" key="length"/>
+<let-search/rotate="0" key="rotate"/>
 <let-search/wrap="month" key="wrap"/>
 <const/daily=style !== "spiral" && wrap === "day">
 <const/tallest=daily ? 20 : 4>
@@ -98,7 +98,7 @@ static function relocate(place: Record<string, string>) {
               `${style === "rows" ? "Top" : "Outer"} ${unit}`,
               style === "rows"
                 ? `Bottom ${unit}`
-                : hole >= 0.15
+                : +hole >= 0.15
                   ? `Inner ${unit}`
                   : undefined,
             ]
@@ -112,12 +112,12 @@ static function relocate(place: Record<string, string>) {
               ? marks.monthSize *
                 (marks.months === "jan" ? 1.6 : marks.months === "1" ? 1.2 : 1)
               : 0;
-            const tall = Math.min(height, tallest);
+            const tall = Math.min(+height, tallest);
             return style === "rows"
               ? rows(tide, tall, wrap, label)
               : style === "spiral"
-                ? spiral(tide, length, tall, hole, rotate)
-                : rings(tide, tall, hole, rotate, wrap, label);
+                ? spiral(tide, +length, tall, +hole, +rotate)
+                : rings(tide, tall, +hole, +rotate, wrap, label);
           }
           ...marks
         />

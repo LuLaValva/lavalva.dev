@@ -1,43 +1,27 @@
-export interface Input<T extends string | number> {
+export interface Input {
   key: string;
-  value: T;
+  value: string;
   active?: boolean;
 }
 
-static type Widen<T> = T extends string ? string : number;
-
-static function parse(raw: string | null, fallback: string | number) {
-  if (raw === null || typeof fallback === "string") return raw ?? fallback;
-  const number = parseFloat(raw);
-  return Number.isFinite(number) ? number : fallback;
-}
-
 <const/active=input.active !== false>
-<let/value=parse(
-  $global.url.searchParams.get(input.key),
-  input.value,
-) as Widen<T>>
+<let/value=($global.url.searchParams.get(input.key) ?? input.value)>
 
 // Mirror state into the URL: an active instance owns its key (elided when
 // still the default), an inactive one removes it so only the visible
 // variables persist in shared links. The value itself stays in memory.
 <script>
   const params = new URLSearchParams(location.search);
-  if (active && `${value}` !== `${input.value}`)
-    params.set(input.key, `${value}`);
+  if (active && value !== input.value) params.set(input.key, value);
   else params.delete(input.key);
   if (`${params}` !== location.search.slice(1)) {
     const search = `${params}` && `?${params}`;
-    history.replaceState(
-      null,
-      "",
-      `${location.pathname}${search}${location.hash}`,
-    );
+    history.replaceState(null, "", `${location.pathname}${search}${location.hash}`);
   }
 </script>
 
 <return=value
-  valueChange(next: Widen<T>) {
+  valueChange(next: string) {
     value = next;
   }
 >

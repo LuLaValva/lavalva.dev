@@ -40,10 +40,10 @@ static function degrees(value: number, positive: string, negative: string) {
 }
 
 <let-search/paper="3:4" key="paper"/>
-<let-search/margin=0.1 key="margin"/>
+<let-search/margin="0.1" key="margin"/>
 <let-search/background="#ffffff" key="background"/>
 <let-search/ink="#000000" key="ink"/>
-<let-search/line=1.5 key="line"/>
+<let-search/line="1.5" key="line"/>
 <let-search/draw="wave" key="draw"/>
 <let-search/colors="one" key="colors"/>
 <let-search/sunday="#d1495b" key="sunday"/>
@@ -54,42 +54,42 @@ static function degrees(value: number, positive: string, negative: string) {
 <let-search/friday="#6c4f9e" key="friday"/>
 <let-search/saturday="#c2649a" key="saturday"/>
 <let-search/months="j" key="months"/>
-<let-search/monthSize=1 key="monthSize"/>
+<let-search/monthSize="1" key="monthSize"/>
 <let-search/monthFacing="upright" key="monthFacing"/>
 <let-search/monthColor="#000000" key="monthColor"/>
 <let-search/days="5" key="days"/>
 <let-search/hours="3" key="hours"/>
-<let-search/daySize=1 key="daySize"/>
+<let-search/daySize="1" key="daySize"/>
 <let-search/dayFacing="upright" key="dayFacing"/>
 <let-search/dayColor="#000000" key="dayColor"/>
 <let-search/innerDays="off" key="innerDays"/>
 <let-search/innerHours="off" key="innerHours"/>
-<let-search/innerDaySize=1 key="innerDaySize"/>
+<let-search/innerDaySize="1" key="innerDaySize"/>
 <let-search/innerDayFacing="upright" key="innerDayFacing"/>
 <let-search/innerDayColor="#000000" key="innerDayColor"/>
 <let-search/guides="off" key="guides"/>
 <let-search/hourGuides="off" key="hourGuides"/>
 <let-search/times="off" key="times"/>
 <let-search/clock="analog" key="clock"/>
-<let-search/timeSize=1 key="timeSize"/>
-<let-search/handLength=1 key="handLength"/>
-<let-search/handWidth=0.4 key="handWidth"/>
+<let-search/timeSize="1" key="timeSize"/>
+<let-search/handLength="1" key="handLength"/>
+<let-search/handWidth="0.4" key="handWidth"/>
 <let-search/timeAlign="line" key="timeAlign"/>
-<let-search/timeDistance=0.35 key="timeDistance"/>
+<let-search/timeDistance="0.35" key="timeDistance"/>
 <let-search/timeFacing="upright" key="timeFacing"/>
 <let-search/timeColor="#000000" key="timeColor"/>
 <let-search/text="serif" key="text"/>
 <let-search/heading="" key="heading"/>
 <let-search/subheading="" key="subheading"/>
 <let-search/footer="" key="footer"/>
-<let-search/textSize=1 key="textSize"/>
+<let-search/textSize="1" key="textSize"/>
 <let-search/textCase="normal" key="textCase"/>
 <let-search/textColor="#000000" key="textColor"/>
 
 <const/{ found }=input>
 <const/height=WIDTH * PAPERS[paper]>
-<const/edge=WIDTH * margin>
-<const/block=text !== "off" ? 130 * textSize : 0>
+<const/edge=WIDTH * +margin>
+<const/block=text !== "off" ? 130 * +textSize : 0>
 <const/chart=Math.max(
   60,
   Math.min(WIDTH - 2 * edge, height - 2 * edge - block),
@@ -102,7 +102,7 @@ static function degrees(value: number, positive: string, negative: string) {
   paper: background,
   monthColor,
   timeColor,
-  line,
+  line: +line,
   draw,
   weekColors:
     input.daily && colors === "weekday"
@@ -111,15 +111,15 @@ static function degrees(value: number, positive: string, negative: string) {
   monthFacing,
   timeFacing,
   months: months === "off" ? undefined : months,
-  monthSize,
+  monthSize: +monthSize,
   outer: outer
-    ? { every: outer, size: daySize, facing: dayFacing, color: dayColor }
+    ? { every: outer, size: +daySize, facing: dayFacing, color: dayColor }
     : undefined,
   inner:
     input.dials?.[1] && inner
       ? {
           every: inner,
-          size: innerDaySize,
+          size: +innerDaySize,
           facing: innerDayFacing,
           color: innerDayColor,
         }
@@ -127,10 +127,10 @@ static function degrees(value: number, positive: string, negative: string) {
   guides: every(input.daily ? hourGuides : guides),
   times,
   clock,
-  timeSize,
-  handLength,
-  handWidth,
-  timeDistance,
+  timeSize: +timeSize,
+  handLength: +handLength,
+  handWidth: +handWidth,
+  timeDistance: +timeDistance,
   timeAlign,
 }>
 
@@ -166,16 +166,16 @@ static function degrees(value: number, positive: string, negative: string) {
           "text-transform:uppercase;letter-spacing:0.15em"
         )
       >
-        <text x=WIDTH / 2 y=textTop + 50 * textSize font-size=28 * textSize>
+        <text x=WIDTH / 2 y=textTop + 50 * +textSize font-size=28 * +textSize>
           ${heading || found.name}
         </text>
-        <text x=WIDTH / 2 y=textTop + 82 * textSize font-size=14 * textSize>
+        <text x=WIDTH / 2 y=textTop + 82 * +textSize font-size=14 * +textSize>
           ${
             subheading ||
             `${degrees(found.lat, "N", "S")}, ${degrees(found.lon, "E", "W")}`
           }
         </text>
-        <text x=WIDTH / 2 y=textTop + 120 * textSize font-size=18 * textSize>
+        <text x=WIDTH / 2 y=textTop + 120 * +textSize font-size=18 * +textSize>
           ${footer || input.year}
         </text>
       </g>
