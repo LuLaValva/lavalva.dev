@@ -9,7 +9,7 @@ const fold = (text: string) =>
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase();
 
-export async function nearest(lat: number, lon: number) {
+async function nearest(lat: number, lon: number) {
   const cosLat = Math.cos((lat * Math.PI) / 180);
   const distance = (s: Station) =>
     (s.lat - lat) ** 2 + ((((s.lon - lon + 540) % 360) - 180) * cosLat) ** 2;
@@ -18,7 +18,7 @@ export async function nearest(lat: number, lon: number) {
   );
 }
 
-export async function search(query: string) {
+async function search(query: string) {
   const exact = fold(query.trim());
   const words = exact.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
   const rank = (name: string) =>
@@ -38,13 +38,7 @@ async function find(params: URLSearchParams, q: string) {
     ? [await nearest(+params.get("lat")!, +params.get("lon")!)]
     : await search(q || "San Francisco (Golden Gate), CA");
   if (!station) return null;
-  return {
-    name: station.name,
-    lat: station.lat,
-    lon: station.lon,
-    others: others.map((other) => other.name),
-    station,
-  };
+  return { ...station, others: others.map((other) => other.name) };
 }
 
 export type Found = Awaited<ReturnType<typeof find>>;

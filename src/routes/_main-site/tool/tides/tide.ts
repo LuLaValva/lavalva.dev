@@ -2,7 +2,7 @@ import {
   type ExtremeOffsets,
   createTidePredictor,
 } from "@neaps/tide-predictor";
-import { DAY, STEP, type Tide } from "./chart";
+import { STEP, type Tide } from "./chart";
 
 export type Station = {
   name: string;
@@ -59,14 +59,15 @@ export function yearTide(station: Station, year: number): Tide {
     days,
     weekday: new Date(Date.UTC(year, 0, 1)).getUTCDay(),
     levels: levels.map(scale),
-    extremes: predictor.getExtremesPrediction(span).map((e) => ({
-      time: e.time.getTime(),
-      level: scale(e.level),
-      high: e.high,
-      clock:
-        Math.round(
-          (((wallClock(e.time.getTime(), timeZone) % DAY) + DAY) % DAY) / 60000,
-        ) % 1440,
-    })),
+    extremes: predictor.getExtremesPrediction(span).map((e) => {
+      const time = Math.round(e.time.getTime() / 60000) * 60000;
+      const local = new Date(wallClock(time, timeZone));
+      return {
+        time,
+        level: scale(e.level),
+        high: e.high,
+        clock: local.getUTCHours() * 60 + local.getUTCMinutes(),
+      };
+    }),
   };
 }

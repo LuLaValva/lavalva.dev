@@ -85,7 +85,7 @@ static function relocate(place: Record<string, string>) {
       </p>
     </if>
     <let/tide=undefined as Tide | undefined>
-    <script>tide = yearTide(found.station, year);</script>
+    <script>tide = yearTide(found, year);</script>
     <poster|marks|
       found=found
       year=year
