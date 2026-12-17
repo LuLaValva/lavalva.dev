@@ -1,5 +1,4 @@
 import {
-  type Dial,
   type Layout,
   type Marks,
   type Point,
@@ -18,8 +17,12 @@ export interface Input extends Marks {
 
 static const SIDES = ["outer", "inner"] as const;
 
-static function shows(dial: Dial | undefined, value: number, scale: number[]) {
-  return !!dial && (value === scale[0] || value % dial.every === 0);
+static function shows(
+  every: number | undefined,
+  value: number,
+  scale: number[],
+) {
+  return !!every && (value === scale[0] || value % every === 0);
 }
 
 static function rotate(point: Point, turn: number) {
@@ -80,11 +83,7 @@ static function rotate(point: Point, turn: number) {
       class="guides"
       d=(
         dials.entries
-          .filter(
-            ({ value }) =>
-              shows(input.outer, value, dials.scale) ||
-              shows(input.inner, value, dials.scale),
-          )
+          .filter(({ value }) => shows(input.guides, value, dials.scale))
           .map(
             ({ guide: [[x1, y1], [x2, y2]] }) =>
               `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`,
@@ -104,7 +103,7 @@ static function rotate(point: Point, turn: number) {
   <for|side| of=SIDES>
     <const/dial=input[side]>
     <for|entry| of=dials.entries>
-      <if=dial && shows(dial, entry.value, dials.scale)>
+      <if=dial && shows(dial.every, entry.value, dials.scale)>
         <text
           class=["dial", side]
           x=entry[side][0]

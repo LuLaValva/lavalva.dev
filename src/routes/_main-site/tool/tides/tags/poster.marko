@@ -63,6 +63,7 @@ static function degrees(value: number, positive: string, negative: string) {
 <let-search/innerDayFacing="upright" key="innerDayFacing"/>
 <let-search/innerDayColor="#000000" key="innerDayColor"/>
 <let-search/guides=false key="guides"/>
+<let-search/guideEvery=1 key="guideEvery"/>
 <let-search/times="off" key="times"/>
 <let-search/clock="analog" key="clock"/>
 <let-search/hours="24h" key="hours"/>
@@ -118,7 +119,7 @@ static function degrees(value: number, positive: string, negative: string) {
           facing: input.round ? innerDayFacing : undefined,
         }
       : undefined,
-  guides: !!input.dials && guides,
+  guides: input.dials && guides ? guideEvery : undefined,
   times,
   clock,
   hours,
@@ -270,8 +271,11 @@ static function degrees(value: number, positive: string, negative: string) {
             <field type="color" label="Color" value:=innerDayColor/>
           </fieldset>
         </if>
-        <if=marks.outer || marks.inner>
-          <toggle label="Guides" checked:=guides/>
+        <toggle label="Guides" checked:=guides/>
+        <if=guides>
+          <fieldset>
+            <slider label="Every" min=1 max=12 step=1 value:=guideEvery/>
+          </fieldset>
         </if>
       </if>
       <choice

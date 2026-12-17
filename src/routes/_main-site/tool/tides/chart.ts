@@ -36,7 +36,7 @@ export type Marks = {
   monthSize: number;
   outer?: Dial;
   inner?: Dial;
-  guides: boolean;
+  guides?: number;
   times: string;
   clock: string;
   hours: string;
