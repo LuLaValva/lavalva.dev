@@ -7,6 +7,7 @@ export interface Input {
   dials?: [outer: string, inner?: string];
   round?: boolean;
   daily?: boolean;
+  main: Marko.AttrTag<{ content: Marko.Body }>;
   shape: Marko.AttrTag<{ content: Marko.Body }>;
   content: Marko.Body<[Tide, Marks]>;
 }
@@ -186,6 +187,7 @@ static function degrees(value: number, positive: string, negative: string) {
     </if>
   </svg>
   <div class="controls">
+    <${input.main}/>
     <details open>
       <summary>Shape</summary>
       <${input.shape}/>
@@ -361,6 +363,10 @@ static function degrees(value: number, positive: string, negative: string) {
     max-width: 100%;
     font-size: 0.9rem;
 
+    > .choice {
+      margin-bottom: 0.5rem;
+    }
+
     details {
       border-top: 1px solid;
       padding: 0.5rem 0;
@@ -382,7 +388,7 @@ static function degrees(value: number, positive: string, negative: string) {
       margin: 0 0 0.5rem 1.5rem;
     }
 
-    :is(details, fieldset) > :is(label, .choice) {
+    :is(.controls, details, fieldset) > :is(label, .choice) {
       display: flex;
       align-items: center;
       gap: 0.5rem;

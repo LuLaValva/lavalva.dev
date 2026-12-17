@@ -117,8 +117,10 @@ static function relocate(place: Record<string, string>) {
         }
         ...marks
       />
-      <@shape>
+      <@main>
         <choice label="Style" options=["rows", "rings", "spiral"] value:=style/>
+      </@main>
+      <@shape>
         <if=style === "spiral">
           <slider label="Length" min=4 max=100 step=1 value:=length/>
         </if>
