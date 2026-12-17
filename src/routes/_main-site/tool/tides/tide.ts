@@ -1,15 +1,15 @@
-import { createTidePredictor } from "@neaps/tide-predictor";
-import { STEP, type Tide } from "./chart";
+import {
+  type ExtremeOffsets,
+  createTidePredictor,
+} from "@neaps/tide-predictor";
+import { DAY, STEP, type Tide } from "./chart";
 
-type Offsets = Parameters<
-  ReturnType<typeof createTidePredictor>["getTimelinePrediction"]
->[0]["offsets"];
 type Station = {
   name: string;
   lat: number;
   lon: number;
   timeZone: string;
-  offsets?: Offsets;
+  offsets?: ExtremeOffsets;
   constituents: [name: string, amplitude: number, phase: number][];
 };
 
@@ -46,12 +46,17 @@ export async function search(query: string) {
     .map(({ station }) => station);
 }
 
+function wallClock(time: number, timeZone: string) {
+  return Date.parse(
+    new Date(time).toLocaleString("sv-SE", { timeZone }).replace(" ", "T") +
+      "Z",
+  );
+}
+
 function midnight(year: number, month: number, day: number, timeZone: string) {
   const utc = Date.UTC(year, month, day);
-  const local = Date.parse(
-    new Date(utc).toLocaleString("sv-SE", { timeZone }).replace(" ", "T") + "Z",
-  );
-  return utc - (local - utc);
+  const guess = utc - (wallClock(utc, timeZone) - utc);
+  return utc - (wallClock(guess, timeZone) - guess);
 }
 
 export function yearTide(station: Station, year: number): Tide {
@@ -91,10 +96,10 @@ export function yearTide(station: Station, year: number): Tide {
       time: e.time.getTime(),
       level: scale(e.level),
       high: e.high,
-      clock: Math.round(
-        (e.time.getTime() - days.findLast((day) => day <= e.time.getTime())!) /
-          60000,
-      ),
+      clock:
+        Math.round(
+          (((wallClock(e.time.getTime(), timeZone) % DAY) + DAY) % DAY) / 60000,
+        ) % 1440,
     })),
   };
 }
