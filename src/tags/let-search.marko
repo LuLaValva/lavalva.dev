@@ -1,20 +1,13 @@
-export interface Input<T extends string | number | boolean> {
+export interface Input<T extends string | number> {
   key: string;
   value: T;
   active?: boolean;
 }
 
-static {
-  type Widen<T> = T extends string
-    ? string
-    : T extends boolean
-      ? boolean
-      : number;
-}
+static type Widen<T> = T extends string ? string : number;
 
-static function parse(raw: string | null, fallback: string | number | boolean) {
+static function parse(raw: string | null, fallback: string | number) {
   if (raw === null || typeof fallback === "string") return raw ?? fallback;
-  if (typeof fallback === "boolean") return raw === "true";
   const number = parseFloat(raw);
   return Number.isFinite(number) ? number : fallback;
 }

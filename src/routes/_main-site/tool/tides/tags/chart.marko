@@ -53,7 +53,7 @@ static function rotate(point: Point, turn: number) {
     })),
   };
 })()>
-<const/marks=(() => {
+<const/points=(() => {
   const { place } = input.layout();
   return tide.extremes.map((e) => ({
     high: e.high,
@@ -65,7 +65,7 @@ static function rotate(point: Point, turn: number) {
     ),
   }));
 })()>
-<const/shown=marks.filter(
+<const/shown=points.filter(
   (mark) =>
     input.times === "all" ||
     (input.times === "highs" && mark.high) ||

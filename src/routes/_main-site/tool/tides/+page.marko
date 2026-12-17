@@ -20,7 +20,7 @@ static function relocate(place: Record<string, string>) {
 <let-search/wrap="month" key="wrap"/>
 <const/daily=style !== "spiral" && wrap === "day">
 <const/tallest=daily ? 20 : 4>
-<const/unit=wrap === "day" ? "hours" : "days">
+<const/unit=daily ? "hours" : "days">
 
 <h1>Tide Chart</h1>
 <await|found|=$global.data.found>
@@ -28,10 +28,9 @@ static function relocate(place: Record<string, string>) {
     method="get"
     onSubmit(event, form) {
       event.preventDefault();
-      relocate({
-        q: (form.elements.namedItem("q") as HTMLInputElement).value,
-        year: (form.elements.namedItem("year") as HTMLInputElement).value,
-      });
+      relocate(
+        Object.fromEntries(new FormData(form)) as Record<string, string>,
+      );
     }
   >
     <input

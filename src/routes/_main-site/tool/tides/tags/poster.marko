@@ -87,7 +87,7 @@ static function degrees(value: number, positive: string, negative: string) {
 <let-search/textColor="#000000" key="textColor"/>
 
 <const/{ found }=input>
-<const/height=WIDTH * (PAPERS[paper] ?? PAPERS["3:4"])>
+<const/height=WIDTH * PAPERS[paper]>
 <const/edge=WIDTH * margin>
 <const/block=text !== "off" ? 130 * textSize : 0>
 <const/chart=Math.max(
@@ -104,27 +104,20 @@ static function degrees(value: number, positive: string, negative: string) {
     input.daily && colors === "weekday"
       ? [sunday, monday, tuesday, wednesday, thursday, friday, saturday]
       : undefined,
-  monthFacing: input.round ? monthFacing : undefined,
-  timeFacing: input.round ? timeFacing : undefined,
+  monthFacing,
+  timeFacing,
   months: months === "off" ? undefined : months,
   monthSize,
-  outer:
-    input.dials && outer
-      ? {
-          every: outer,
-          size: daySize,
-          facing: input.round ? dayFacing : undefined,
-        }
-      : undefined,
+  outer: outer ? { every: outer, size: daySize, facing: dayFacing } : undefined,
   inner:
     input.dials?.[1] && inner
       ? {
           every: inner,
           size: innerDaySize,
-          facing: input.round ? innerDayFacing : undefined,
+          facing: innerDayFacing,
         }
       : undefined,
-  guides: input.dials ? every(input.daily ? hourGuides : guides) : undefined,
+  guides: every(input.daily ? hourGuides : guides),
   times,
   clock,
   timeSize,
@@ -388,7 +381,8 @@ static function degrees(value: number, positive: string, negative: string) {
       margin: 0 0 0.5rem 1.5rem;
     }
 
-    :is(.controls, details, fieldset) > :is(label, .choice) {
+    > .choice,
+    :is(details, fieldset) > :is(label, .choice) {
       display: flex;
       align-items: center;
       gap: 0.5rem;

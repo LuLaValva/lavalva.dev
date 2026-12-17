@@ -21,9 +21,8 @@ export function spiral(
   const span = months[12] - months[0];
   const place = (time: number, level: number) => {
     const along = ((time - months[0]) / span) * total;
-    const theta = growth
-      ? (Math.sqrt(inner * inner + 2 * growth * along) - inner) / growth
-      : along / inner;
+    const theta =
+      (Math.sqrt(inner * inner + 2 * growth * along) - inner) / growth;
     return polar(
       CENTER,
       inner + growth * theta + pitch * (level - 0.5) * height,
