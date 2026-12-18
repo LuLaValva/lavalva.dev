@@ -11,9 +11,11 @@
     "preview": "marko-run preview",
     "start": "node --enable-source-maps ./dist/index.mjs",
     "deploy": "marko-run build && wrangler deploy",
+    "tides": "node scripts/generate-tides.ts",
     "words": "node scripts/generate-444dle-words.mjs"
   },
   "dependencies": {
+    "@neaps/tide-predictor": "^0.11.0",
     "immer": "^11.1.18",
     "marko": "^6.3.45",
     "valibot": "^1.5.0"
@@ -21,6 +23,7 @@
   "devDependencies": {
     "@marko/run": "^0.11.12",
     "@marko/type-check": "^3.2.0",
+    "@neaps/tide-database": "^0.10.20260924",
     "@types/node": "^26.4.1",
     "@types/web-bluetooth": "^0.0.21",
     "prettier": "^3.9.6",

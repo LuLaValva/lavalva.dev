@@ -1,0 +1,186 @@
+import {
+  type Layout,
+  type Marks,
+  type Point,
+  SIZE,
+  type Tide,
+  digital,
+  hands,
+  tilt,
+  trace,
+} from "../chart";
+
+export interface Input extends Marks {
+  tide: Tide;
+  layout: () => Layout;
+}
+
+static const SIDES = ["outer", "inner"] as const;
+static const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(
+  " ",
+);
+
+static function shows(
+  every: number | undefined,
+  value: number,
+  scale: number[],
+) {
+  return !!every && (value === scale[0] || value % every === 0);
+}
+
+static function rotate(point: Point, turn: number) {
+  return turn
+    ? `rotate(${(turn * 360).toFixed(1)} ${point.join(" ")})`
+    : undefined;
+}
+
+<const/{ tide }=input>
+<const/paths=trace(tide, input.layout(), input.draw === "ribbon")>
+<const/center=input.layout().center>
+<const/monthPoints=Array.from({ length: 12 }, (_, month) =>
+  input.layout().month(month),
+)>
+<const/dials=(() => {
+  const { scale, dial, guide } = input.layout();
+  if (!scale || !dial || !guide) return { scale: [], entries: [] };
+  return {
+    scale,
+    entries: scale.map((value) => ({
+      value,
+      outer: dial(value, "outer"),
+      inner: dial(value, "inner"),
+      guide: guide(value),
+    })),
+  };
+})()>
+<const/points=(() => {
+  const { place } = input.layout();
+  return tide.extremes.map((e) => ({
+    high: e.high,
+    clock: e.clock,
+    point: place(
+      e.time,
+      (input.timeAlign === "row" ? 0.5 : e.level) +
+        (e.high ? input.timeDistance : -input.timeDistance),
+    ),
+  }));
+})()>
+<const/shown=points.filter(
+  (mark) =>
+    input.times === "all" ||
+    (input.times === "highs" && mark.high) ||
+    (input.times === "lows" && !mark.high),
+)>
+<const/turn=(point: Point, facing?: string) =>
+  facing === "radial" ? tilt(point, center) : 0>
+
+<const/weight=input.layout().weight ?? 1>
+
+<svg
+  viewBox=`0 0 ${SIZE} ${SIZE}`
+  overflow="visible"
+  fill="none"
+  stroke=input.ink
+  stroke-width=input.line * weight
+  stroke-linecap="round"
+>
+  <if=input.guides>
+    <path
+      stroke-width=0.3
+      opacity=0.3
+      d=(
+        dials.entries
+          .filter(({ value }) => shows(input.guides, value, dials.scale))
+          .map(
+            ({ guide: [[x1, y1], [x2, y2]] }) =>
+              `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`,
+          )
+          .join("")
+      )
+    />
+  </if>
+  <for|d, i| of=paths>
+    <const/color=input.weekColors?.[(tide.weekday + i) % 7] ?? input.ink>
+    <path
+      fill=input.draw === "ribbon" ? color : "none"
+      stroke=input.draw === "ribbon" ? "none" : color
+      d=d
+    />
+  </for>
+  <for|side| of=SIDES>
+    <const/dial=input[side]>
+    <for|entry| of=dials.entries>
+      <if=dial && shows(dial.every, entry.value, dials.scale)>
+        <text
+          fill=dial.color
+          stroke=input.paper
+          stroke-width=3
+          paint-order="stroke"
+          dominant-baseline="central"
+          x=entry[side][0]
+          y=entry[side][1]
+          font-size=8 * dial.size
+          transform=rotate(entry[side], turn(entry[side], dial.facing))
+        >
+          ${entry.value}
+        </text>
+      </if>
+    </for>
+  </for>
+  <if=input.months>
+    <for|point, month| of=monthPoints>
+      <text
+        fill=input.monthColor
+        stroke=input.paper
+        stroke-width=3
+        paint-order="stroke"
+        dominant-baseline="central"
+        x=point[0]
+        y=point[1]
+        font-size=8 * input.monthSize
+        transform=rotate(point, turn(point, input.monthFacing))
+      >
+        ${
+          input.months === "1"
+            ? month + 1
+            : input.months === "jan"
+              ? MONTHS[month]
+              : MONTHS[month][0]
+        }
+      </text>
+    </for>
+  </if>
+  <if=input.clock !== "analog">
+    <for|{ clock, point }| of=shown>
+      <text
+        fill=input.timeColor
+        stroke="none"
+        dominant-baseline="central"
+        x=point[0]
+        y=point[1]
+        font-size=3 * input.timeSize
+        transform=rotate(point, turn(point, input.timeFacing))
+      >
+        ${digital(clock, input.clock)}
+      </text>
+    </for>
+  </if>
+  <else>
+    <path
+      stroke=input.timeColor
+      stroke-width=input.handWidth
+      d=(
+        shown
+          .map((mark) =>
+            hands(
+              mark.point,
+              mark.clock,
+              input.handLength,
+              turn(mark.point, input.timeFacing),
+            ),
+          )
+          .join("")
+      )
+    />
+  </else>
+</svg>

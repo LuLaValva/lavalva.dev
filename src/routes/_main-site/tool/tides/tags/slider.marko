@@ -1,0 +1,19 @@
+export interface Input {
+  label: string;
+  min: number;
+  max: number;
+  step: number;
+  value: string;
+  valueChange: (value: string) => void;
+}
+
+<label>
+  <span>${input.label}</span>
+  <input
+    type="range"
+    min=input.min
+    max=input.max
+    step=input.step
+    value:=input.value
+  >
+</label>

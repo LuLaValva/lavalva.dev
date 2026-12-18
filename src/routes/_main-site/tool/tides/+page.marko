@@ -1,0 +1,163 @@
+import { rings } from "./rings";
+import { rows } from "./rows";
+import { spiral } from "./spiral";
+import type { Tide } from "./chart";
+import { yearTide } from "./tide";
+
+static function relocate(place: Record<string, string>) {
+  const params = new URLSearchParams(location.search);
+  for (const key of ["q", "lat", "lon", "year"]) {
+    if (key in place) params.set(key, place[key]);
+    else if (key !== "year") params.delete(key);
+  }
+  location.search = `${params}`;
+}
+
+<const/{ q, year }=$global.data>
+<let-search/style="rings" key="style"/>
+<let-search/height="0.8" key="height"/>
+<let-search/hole="0.3" key="hole"/>
+<let-search/length="30" key="length"/>
+<let-search/rotate="0" key="rotate"/>
+<let-search/wrap="month" key="wrap"/>
+<const/daily=style !== "spiral" && wrap === "day">
+<const/tallest=daily ? 20 : 4>
+<const/unit=daily ? "hours" : "days">
+
+<h1>Tide Chart</h1>
+<await|found|=$global.data.found>
+  <form
+    method="get"
+    onSubmit(event, form) {
+      event.preventDefault();
+      relocate(
+        Object.fromEntries(new FormData(form)) as Record<string, string>,
+      );
+    }
+  >
+    <input
+      type="search"
+      name="q"
+      placeholder="Town or harbor"
+      value=found?.name ?? q
+    >
+    <input
+      type="number"
+      name="year"
+      aria-label="Year"
+      min=1900
+      max=2100
+      required
+      value=year
+    >
+    <button>Go</button>
+    <button
+      type="button"
+      onClick() {
+        navigator.geolocation.getCurrentPosition(({ coords }) =>
+          relocate({
+            lat: coords.latitude.toFixed(3),
+            lon: coords.longitude.toFixed(3),
+          }),
+        );
+      }
+    >
+      Use my location
+    </button>
+  </form>
+
+  <if=found>
+    <if=found.others.length>
+      <p class="suggest">
+        Did you mean:
+        <for|other, i| of=found.others>
+          <if=i>${" "}·${" "}</if>
+          <a
+            href=`?${new URLSearchParams({ q: other, year: `${year}` })}`
+            onClick(event) {
+              event.preventDefault();
+              relocate({ q: other });
+            }
+          >
+            ${other}
+          </a>
+        </for>
+      </p>
+    </if>
+    <let/tide=undefined as Tide | undefined>
+    <script>tide = yearTide(found, year);</script>
+    <poster|marks|
+      found=found
+      year=year
+      round=style !== "rows"
+      daily=daily
+      dials=(
+        style === "spiral"
+          ? undefined
+          : [
+              `${style === "rows" ? "Top" : "Outer"} ${unit}`,
+              style === "rows"
+                ? `Bottom ${unit}`
+                : +hole >= 0.15
+                  ? `Inner ${unit}`
+                  : undefined,
+            ]
+      )
+    >
+      <if=tide>
+        <chart
+          tide=tide
+          layout=() => {
+            const label = marks.months
+              ? marks.monthSize *
+                (marks.months === "jan" ? 1.6 : marks.months === "1" ? 1.2 : 1)
+              : 0;
+            const tall = Math.min(+height, tallest);
+            return style === "rows"
+              ? rows(tide, tall, wrap, label)
+              : style === "spiral"
+                ? spiral(tide, +length, tall, +hole, +rotate)
+                : rings(tide, tall, +hole, +rotate, wrap, label);
+          }
+          ...marks
+        />
+      </if>
+      <@main>
+        <choice label="Style" options=["rows", "rings", "spiral"] value:=style/>
+      </@main>
+      <@shape>
+        <if=style === "spiral">
+          <slider label="Length" min=4 max=100 step=1 value:=length/>
+        </if>
+        <if=style !== "spiral">
+          <choice label="Wrap" options=["month", "day"] value:=wrap/>
+        </if>
+        <slider label="Height" min=0.1 max=tallest step=0.05 value:=height/>
+        <if=style !== "rows">
+          <slider label="Hole" min=0 max=0.9 step=0.05 value:=hole/>
+          <slider label="Rotate" min=0 max=1 step=0.01 value:=rotate/>
+        </if>
+      </@shape>
+    </poster>
+  </if>
+  <else>
+    <p class="suggest">No tide station matches “${q}”.</p>
+  </else>
+</await>
+<home/>
+
+<style>
+  h1,
+  form,
+  .suggest {
+    margin-bottom: 1.5rem;
+    text-align: center;
+  }
+
+  form {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem;
+  }
+</style>

@@ -1,5 +1,11 @@
 {
-  "include": ["src/**/*", "adapter/**/*", "scripts/**/*", "vite.config.ts"],
+  "include": [
+    "src/**/*",
+    "src/**/*.json",
+    "adapter/**/*",
+    "scripts/**/*",
+    "vite.config.ts"
+  ],
   "compilerOptions": {
     "allowImportingTsExtensions": true,
     "allowSyntheticDefaultImports": true,

@@ -1,0 +1,427 @@
+import type { Found } from "../+middleware";
+import type { Marks } from "../chart";
+
+export interface Input {
+  found: NonNullable<Found>;
+  year: number;
+  dials?: [outer: string, inner?: string];
+  round?: boolean;
+  daily?: boolean;
+  main: Marko.AttrTag<{ content: Marko.Body }>;
+  shape: Marko.AttrTag<{ content: Marko.Body }>;
+  content: Marko.Body<[Marks]>;
+}
+
+static const WIDTH = 600;
+static const PAPERS: Record<string, number> = {
+  "3:4": 4 / 3,
+  "2:3": 3 / 2,
+  "4:5": 5 / 4,
+  ISO: Math.SQRT2,
+  "1:1": 1,
+  "4:3": 3 / 4,
+};
+static const FONTS: Record<string, string> = {
+  serif: "Georgia, serif",
+  sans: "'Helvetica Neue', Arial, sans-serif",
+  mono: "ui-monospace, Menlo, monospace",
+};
+
+static const DAY_STEPS = ["off", "1", "2", "5", "10"];
+static const HOUR_STEPS = ["off", "1", "2", "3", "6"];
+static const FACINGS = ["upright", "radial"];
+
+static function every(step: string) {
+  return step === "off" ? undefined : +step;
+}
+
+static function degrees(value: number, positive: string, negative: string) {
+  return `${Math.abs(value).toFixed(3)}° ${value < 0 ? negative : positive}`;
+}
+
+<let-search/paper="3:4" key="paper"/>
+<let-search/margin="0.1" key="margin"/>
+<let-search/background="#ffffff" key="background"/>
+<let-search/ink="#000000" key="ink"/>
+<let-search/line="1.5" key="line"/>
+<let-search/draw="wave" key="draw"/>
+<let-search/colors="one" key="colors"/>
+<let-search/sunday="#d1495b" key="sunday"/>
+<let-search/monday="#edae49" key="monday"/>
+<let-search/tuesday="#66a182" key="tuesday"/>
+<let-search/wednesday="#00798c" key="wednesday"/>
+<let-search/thursday="#30638e" key="thursday"/>
+<let-search/friday="#6c4f9e" key="friday"/>
+<let-search/saturday="#c2649a" key="saturday"/>
+<let-search/months="j" key="months"/>
+<let-search/monthSize="1" key="monthSize"/>
+<let-search/monthFacing="upright" key="monthFacing"/>
+<let-search/monthColor="#000000" key="monthColor"/>
+<let-search/days="5" key="days"/>
+<let-search/hours="3" key="hours"/>
+<let-search/daySize="1" key="daySize"/>
+<let-search/dayFacing="upright" key="dayFacing"/>
+<let-search/dayColor="#000000" key="dayColor"/>
+<let-search/innerDays="off" key="innerDays"/>
+<let-search/innerHours="off" key="innerHours"/>
+<let-search/innerDaySize="1" key="innerDaySize"/>
+<let-search/innerDayFacing="upright" key="innerDayFacing"/>
+<let-search/innerDayColor="#000000" key="innerDayColor"/>
+<let-search/guides="off" key="guides"/>
+<let-search/hourGuides="off" key="hourGuides"/>
+<let-search/times="off" key="times"/>
+<let-search/clock="analog" key="clock"/>
+<let-search/timeSize="1" key="timeSize"/>
+<let-search/handLength="1" key="handLength"/>
+<let-search/handWidth="0.4" key="handWidth"/>
+<let-search/timeAlign="line" key="timeAlign"/>
+<let-search/timeDistance="0.35" key="timeDistance"/>
+<let-search/timeFacing="upright" key="timeFacing"/>
+<let-search/timeColor="#000000" key="timeColor"/>
+<let-search/text="serif" key="text"/>
+<let-search/heading="" key="heading"/>
+<let-search/subheading="" key="subheading"/>
+<let-search/footer="" key="footer"/>
+<let-search/textSize="1" key="textSize"/>
+<let-search/textCase="normal" key="textCase"/>
+<let-search/textColor="#000000" key="textColor"/>
+
+<const/{ found }=input>
+<const/height=WIDTH * PAPERS[paper]>
+<const/edge=WIDTH * +margin>
+<const/block=text !== "off" ? 130 * +textSize : 0>
+<const/chart=Math.max(
+  60,
+  Math.min(WIDTH - 2 * edge, height - 2 * edge - block),
+)>
+<const/textTop=edge + chart + (height - 2 * edge - chart - block) / 2>
+<const/outer=every(input.daily ? hours : days)>
+<const/inner=every(input.daily ? innerHours : innerDays)>
+<script>
+  document.documentElement.style.setProperty(
+    "--page",
+    `${WIDTH}px ${height}px`,
+  );
+</script>
+<div class="poster-page">
+  <svg
+    class="poster"
+    viewBox=`0 0 ${WIDTH} ${height}`
+    text-anchor="middle"
+    style=`--fit:${(85 * WIDTH) / height}vh`
+  >
+    <rect width=WIDTH height=height fill=background/>
+    <svg
+      x=(WIDTH - chart) / 2
+      overflow="visible"
+      y=edge
+      width=chart
+      height=chart
+    >
+      <${input.content}
+        ink=ink
+        paper=background
+        monthColor=monthColor
+        timeColor=timeColor
+        line=+line
+        draw=draw
+        weekColors=(
+          input.daily && colors === "weekday"
+            ? [sunday, monday, tuesday, wednesday, thursday, friday, saturday]
+            : undefined
+        )
+        monthFacing=monthFacing
+        timeFacing=timeFacing
+        months=months === "off" ? undefined : months
+        monthSize=+monthSize
+        outer=(
+          outer
+            ? {
+                every: outer,
+                size: +daySize,
+                facing: dayFacing,
+                color: dayColor,
+              }
+            : undefined
+        )
+        inner=(
+          input.dials?.[1] && inner
+            ? {
+                every: inner,
+                size: +innerDaySize,
+                facing: innerDayFacing,
+                color: innerDayColor,
+              }
+            : undefined
+        )
+        guides=every(input.daily ? hourGuides : guides)
+        times=times
+        clock=clock
+        timeSize=+timeSize
+        handLength=+handLength
+        handWidth=+handWidth
+        timeDistance=+timeDistance
+        timeAlign=timeAlign
+      />
+    </svg>
+    <if=text !== "off">
+      <g
+        fill=textColor
+        font-family=FONTS[text]
+        style=(
+          textCase === "upper" &&
+          "text-transform:uppercase;letter-spacing:0.15em"
+        )
+      >
+        <text x=WIDTH / 2 y=textTop + 50 * +textSize font-size=28 * +textSize>
+          ${heading || found.name}
+        </text>
+        <text x=WIDTH / 2 y=textTop + 82 * +textSize font-size=14 * +textSize>
+          ${
+            subheading ||
+            `${degrees(found.lat, "N", "S")}, ${degrees(found.lon, "E", "W")}`
+          }
+        </text>
+        <text x=WIDTH / 2 y=textTop + 120 * +textSize font-size=18 * +textSize>
+          ${footer || input.year}
+        </text>
+      </g>
+    </if>
+  </svg>
+  <div class="controls">
+    <${input.main}/>
+    <details open>
+      <summary>Shape</summary>
+      <${input.shape}/>
+    </details>
+    <details>
+      <summary>Line</summary>
+      <choice label="Draw" options=["wave", "ribbon"] value:=draw/>
+      <if=draw === "wave">
+        <slider label="Width" min=0.25 max=6 step=0.25 value:=line/>
+      </if>
+      <if=input.daily>
+        <choice label="Colors" options=["one", "weekday"] value:=colors/>
+      </if>
+      <if=input.daily && colors === "weekday">
+        <fieldset>
+          <field type="color" label="Sun" value:=sunday/>
+          <field type="color" label="Mon" value:=monday/>
+          <field type="color" label="Tue" value:=tuesday/>
+          <field type="color" label="Wed" value:=wednesday/>
+          <field type="color" label="Thu" value:=thursday/>
+          <field type="color" label="Fri" value:=friday/>
+          <field type="color" label="Sat" value:=saturday/>
+        </fieldset>
+      </if>
+      <else>
+        <field type="color" label="Color" value:=ink/>
+      </else>
+    </details>
+    <details>
+      <summary>Labels</summary>
+      <choice label="Months" options=["off", "j", "jan", "1"] value:=months/>
+      <if=months !== "off">
+        <fieldset>
+          <slider label="Size" min=0.5 max=3 step=0.1 value:=monthSize/>
+          <if=input.round>
+            <choice label="Facing" options=FACINGS value:=monthFacing/>
+          </if>
+          <field type="color" label="Color" value:=monthColor/>
+        </fieldset>
+      </if>
+      <if=input.dials>
+        <if=input.daily>
+          <choice label=(input.dials[0]) options=HOUR_STEPS value:=hours/>
+        </if>
+        <else>
+          <choice label=(input.dials[0]) options=DAY_STEPS value:=days/>
+        </else>
+        <if=outer>
+          <fieldset>
+            <slider label="Size" min=0.5 max=3 step=0.1 value:=daySize/>
+            <if=input.round>
+              <choice label="Facing" options=FACINGS value:=dayFacing/>
+            </if>
+            <field type="color" label="Color" value:=dayColor/>
+          </fieldset>
+        </if>
+        <if=(input.dials[1])>
+          <if=input.daily>
+            <choice
+              label=(input.dials[1])
+              options=HOUR_STEPS
+              value:=innerHours
+            />
+          </if>
+          <else>
+            <choice label=(input.dials[1]) options=DAY_STEPS value:=innerDays/>
+          </else>
+          <if=inner>
+            <fieldset>
+              <slider label="Size" min=0.5 max=3 step=0.1 value:=innerDaySize/>
+              <if=input.round>
+                <choice label="Facing" options=FACINGS value:=innerDayFacing/>
+              </if>
+              <field type="color" label="Color" value:=innerDayColor/>
+            </fieldset>
+          </if>
+        </if>
+        <if=input.daily>
+          <choice label="Guides" options=HOUR_STEPS value:=hourGuides/>
+        </if>
+        <else>
+          <choice label="Guides" options=DAY_STEPS value:=guides/>
+        </else>
+      </if>
+      <choice
+        label="Times"
+        options=["off", "highs", "lows", "all"]
+        value:=times
+      />
+      <if=times !== "off">
+        <fieldset>
+          <choice label="Clock" options=["analog", "24h", "12h"] value:=clock/>
+          <if=clock === "analog">
+            <slider label="Length" min=0.5 max=4 step=0.1 value:=handLength/>
+            <slider label="Thickness" min=0.1 max=2 step=0.05 value:=handWidth/>
+          </if>
+          <else>
+            <slider label="Size" min=0.5 max=4 step=0.1 value:=timeSize/>
+          </else>
+          <choice label="Align" options=["line", "row"] value:=timeAlign/>
+          <slider label="Distance" min=0 max=1.5 step=0.05 value:=timeDistance/>
+          <if=input.round>
+            <choice label="Facing" options=FACINGS value:=timeFacing/>
+          </if>
+          <field type="color" label="Color" value:=timeColor/>
+        </fieldset>
+      </if>
+    </details>
+    <details>
+      <summary>Text</summary>
+      <choice
+        label="Text"
+        options=["off", "serif", "sans", "mono"]
+        value:=text
+      />
+      <if=text !== "off">
+        <fieldset>
+          <field label="Title" placeholder=found.name value:=heading/>
+          <field label="Subtitle" placeholder="Coordinates" value:=subheading/>
+          <field label="Footer" placeholder=`${input.year}` value:=footer/>
+          <slider label="Size" min=0.5 max=2 step=0.05 value:=textSize/>
+          <choice label="Case" options=["normal", "upper"] value:=textCase/>
+          <field type="color" label="Color" value:=textColor/>
+        </fieldset>
+      </if>
+    </details>
+    <details>
+      <summary>Paper</summary>
+      <choice
+        label="Shape"
+        options=["3:4", "2:3", "4:5", "ISO", "1:1", "4:3"]
+        value:=paper
+      />
+      <slider label="Margin" min=0 max=0.25 step=0.01 value:=margin/>
+      <field type="color" label="Color" value:=background/>
+    </details>
+  </div>
+</div>
+
+<style>
+  .poster-page {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    align-items: start;
+    justify-content: center;
+  }
+
+  .poster {
+    flex: 1 1 30rem;
+    max-width: var(--fit);
+  }
+
+  @media (min-width: 60rem) {
+    .poster {
+      position: sticky;
+      top: 1rem;
+    }
+  }
+
+  .controls {
+    --label: 6rem;
+    width: 20rem;
+    max-width: 100%;
+    font-size: 0.9rem;
+
+    > .choice {
+      margin-bottom: 0.5rem;
+    }
+
+    details {
+      border-top: 1px solid;
+      padding: 0.5rem 0;
+    }
+
+    summary {
+      font-weight: bold;
+    }
+
+    fieldset {
+      margin: 0;
+      padding: 0;
+      border: none;
+    }
+
+    fieldset:not(.choice) {
+      --label: 4.5rem;
+      margin: 0 0 0.5rem 1.5rem;
+    }
+
+    > .choice,
+    :is(details, fieldset) > :is(label, .choice) {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      height: 2rem;
+    }
+
+    :is(label > span, legend) {
+      float: left;
+      flex: none;
+      width: var(--label);
+      padding: 0;
+    }
+
+    :is(details, fieldset) > label > input,
+    .segments {
+      flex: 1;
+      min-width: 0;
+      height: 1.5rem;
+      box-sizing: border-box;
+      margin: 0;
+      font: inherit;
+    }
+  }
+
+  @page {
+    size: var(--page);
+    margin: 0;
+  }
+
+  @media print {
+    body :not(:has(.poster), .poster, .poster *) {
+      display: none;
+    }
+
+    .poster {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      max-width: none;
+      height: 100%;
+    }
+  }
+</style>
