@@ -370,14 +370,10 @@ static function degrees(value: number, positive: string, negative: string) {
     }
 
     fieldset {
-      margin: 0;
-      padding: 0;
-      border: none;
-    }
-
-    fieldset:not(.choice) {
       --label: 4.5rem;
       margin: 0 0 0.5rem 1.5rem;
+      padding: 0;
+      border: none;
     }
 
     > .choice,
@@ -388,11 +384,9 @@ static function degrees(value: number, positive: string, negative: string) {
       height: 2rem;
     }
 
-    :is(label > span, legend) {
-      float: left;
+    :is(label, .choice) > span {
       flex: none;
       width: var(--label);
-      padding: 0;
     }
 
     :is(details, fieldset) > label > input,
@@ -403,6 +397,34 @@ static function degrees(value: number, positive: string, negative: string) {
       box-sizing: border-box;
       margin: 0;
       font: inherit;
+    }
+
+    /* iOS zooms into text fields under 16px */
+    input:not([type]),
+    input[type="text"] {
+      font-size: max(1rem, 1em);
+    }
+
+    input[type="color"] {
+      appearance: none;
+      padding: 0;
+      border: 1px solid;
+      border-radius: 0;
+      background: none;
+
+      &::-webkit-color-swatch-wrapper {
+        padding: 0;
+      }
+
+      &::-webkit-color-swatch {
+        border: none;
+        border-radius: 0;
+      }
+
+      &::-moz-color-swatch {
+        border: none;
+        border-radius: 0;
+      }
     }
   }
 
