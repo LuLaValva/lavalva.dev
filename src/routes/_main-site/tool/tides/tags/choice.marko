@@ -6,8 +6,8 @@ export interface Input {
 }
 
 <id/name>
-<fieldset class="choice">
-  <legend>${input.label}</legend>
+<div class="choice" role="radiogroup" aria-labelledby=`${name}-label`>
+  <span id=`${name}-label`>${input.label}</span>
   <div class="segments">
     <for|option| of=input.options>
       <label>
@@ -16,7 +16,7 @@ export interface Input {
       </label>
     </for>
   </div>
-</fieldset>
+</div>
 
 <style>
   .segments {
