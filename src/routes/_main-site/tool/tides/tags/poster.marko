@@ -97,43 +97,6 @@ static function degrees(value: number, positive: string, negative: string) {
 <const/textTop=edge + chart + (height - 2 * edge - chart - block) / 2>
 <const/outer=every(input.daily ? hours : days)>
 <const/inner=every(input.daily ? innerHours : innerDays)>
-<const/marks={
-  ink,
-  paper: background,
-  monthColor,
-  timeColor,
-  line: +line,
-  draw,
-  weekColors:
-    input.daily && colors === "weekday"
-      ? [sunday, monday, tuesday, wednesday, thursday, friday, saturday]
-      : undefined,
-  monthFacing,
-  timeFacing,
-  months: months === "off" ? undefined : months,
-  monthSize: +monthSize,
-  outer: outer
-    ? { every: outer, size: +daySize, facing: dayFacing, color: dayColor }
-    : undefined,
-  inner:
-    input.dials?.[1] && inner
-      ? {
-          every: inner,
-          size: +innerDaySize,
-          facing: innerDayFacing,
-          color: innerDayColor,
-        }
-      : undefined,
-  guides: every(input.daily ? hourGuides : guides),
-  times,
-  clock,
-  timeSize: +timeSize,
-  handLength: +handLength,
-  handWidth: +handWidth,
-  timeDistance: +timeDistance,
-  timeAlign,
-}>
-
 <html-style>
   @page {
     size: ${WIDTH}px ${height}px;
@@ -155,7 +118,51 @@ static function degrees(value: number, positive: string, negative: string) {
       width=chart
       height=chart
     >
-      <${input.content}(marks)/>
+      <${input.content}
+        ink=ink
+        paper=background
+        monthColor=monthColor
+        timeColor=timeColor
+        line=+line
+        draw=draw
+        weekColors=(
+          input.daily && colors === "weekday"
+            ? [sunday, monday, tuesday, wednesday, thursday, friday, saturday]
+            : undefined
+        )
+        monthFacing=monthFacing
+        timeFacing=timeFacing
+        months=months === "off" ? undefined : months
+        monthSize=+monthSize
+        outer=(
+          outer
+            ? {
+                every: outer,
+                size: +daySize,
+                facing: dayFacing,
+                color: dayColor,
+              }
+            : undefined
+        )
+        inner=(
+          input.dials?.[1] && inner
+            ? {
+                every: inner,
+                size: +innerDaySize,
+                facing: innerDayFacing,
+                color: innerDayColor,
+              }
+            : undefined
+        )
+        guides=every(input.daily ? hourGuides : guides)
+        times=times
+        clock=clock
+        timeSize=+timeSize
+        handLength=+handLength
+        handWidth=+handWidth
+        timeDistance=+timeDistance
+        timeAlign=timeAlign
+      />
     </svg>
     <if=text !== "off">
       <g
