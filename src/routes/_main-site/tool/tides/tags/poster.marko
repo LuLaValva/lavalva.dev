@@ -339,7 +339,8 @@ static function degrees(value: number, positive: string, negative: string) {
   }
 
   .poster {
-    width: min(100%, var(--fit));
+    flex: 1 1 30rem;
+    max-width: var(--fit);
   }
 
   @media (min-width: 60rem) {
@@ -419,6 +420,7 @@ static function degrees(value: number, positive: string, negative: string) {
       position: fixed;
       inset: 0;
       width: 100%;
+      max-width: none;
       height: 100%;
     }
   }
