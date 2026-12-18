@@ -29,110 +29,44 @@ static const FONTS: Record<string, string> = {
 
 static const DAY_STEPS = ["off", "1", "2", "5", "10"];
 static const HOUR_STEPS = ["off", "1", "2", "3", "6"];
-static const FACINGS = ["upright", "radial"];
-
-static function every(step: string) {
-  return step === "off" ? undefined : +step;
-}
 
 static function degrees(value: number, positive: string, negative: string) {
   return `${Math.abs(value).toFixed(3)}° ${value < 0 ? negative : positive}`;
 }
 
-<let-search/paper="3:4" key="paper"/>
-<let-search/margin="0.1" key="margin"/>
-<let-search/background="#ffffff" key="background"/>
-<let-search/ink="#000000" key="ink"/>
-<let-search/line="1.5" key="line"/>
-<let-search/draw="wave" key="draw"/>
-<let-search/colors="one" key="colors"/>
-<let-search/sunday="#d1495b" key="sunday"/>
-<let-search/monday="#edae49" key="monday"/>
-<let-search/tuesday="#66a182" key="tuesday"/>
-<let-search/wednesday="#00798c" key="wednesday"/>
-<let-search/thursday="#30638e" key="thursday"/>
-<let-search/friday="#6c4f9e" key="friday"/>
-<let-search/saturday="#c2649a" key="saturday"/>
-<let-search/months="j" key="months"/>
-<let-search/monthSize="1" key="monthSize"/>
-<let-search/monthFacing="upright" key="monthFacing"/>
-<let-search/monthColor="#000000" key="monthColor"/>
-<let-search/days="5" key="days"/>
-<let-search/hours="3" key="hours"/>
-<let-search/daySize="1" key="daySize"/>
-<let-search/dayFacing="upright" key="dayFacing"/>
-<let-search/dayColor="#000000" key="dayColor"/>
-<let-search/innerDays="off" key="innerDays"/>
-<let-search/innerHours="off" key="innerHours"/>
-<let-search/innerDaySize="1" key="innerDaySize"/>
-<let-search/innerDayFacing="upright" key="innerDayFacing"/>
-<let-search/innerDayColor="#000000" key="innerDayColor"/>
+<const/{ found }=input>
+<line-settings/line daily=input.daily/>
+<month-settings/months round=input.round/>
+<dial-settings/outer
+  name="outer"
+  label=input.dials?.[0]
+  days="5"
+  hours="3"
+  daily=input.daily
+  round=input.round
+/>
+<dial-settings/inner
+  name="inner"
+  label=input.dials?.[1]
+  days="off"
+  hours="off"
+  daily=input.daily
+  round=input.round
+/>
 <let-search/guides="off" key="guides"/>
 <let-search/hourGuides="off" key="hourGuides"/>
-<let-search/times="off" key="times"/>
-<let-search/clock="analog" key="clock"/>
-<let-search/timeSize="1" key="timeSize"/>
-<let-search/handLength="1" key="handLength"/>
-<let-search/handWidth="0.4" key="handWidth"/>
-<let-search/timeAlign="line" key="timeAlign"/>
-<let-search/timeDistance="0.35" key="timeDistance"/>
-<let-search/timeFacing="upright" key="timeFacing"/>
-<let-search/timeColor="#000000" key="timeColor"/>
-<let-search/text="serif" key="text"/>
-<let-search/heading="" key="heading"/>
-<let-search/subheading="" key="subheading"/>
-<let-search/footer="" key="footer"/>
-<let-search/textSize="1" key="textSize"/>
-<let-search/textCase="normal" key="textCase"/>
-<let-search/textColor="#000000" key="textColor"/>
+<time-settings/times round=input.round/>
+<text-settings/text title=found.name footer=`${input.year}`/>
+<paper-settings/paper/>
 
-<const/{ found }=input>
-<const/height=WIDTH * PAPERS[paper]>
-<const/edge=WIDTH * +margin>
-<const/block=text !== "off" ? 130 * +textSize : 0>
+<const/height=WIDTH * PAPERS[paper.shape]>
+<const/edge=WIDTH * paper.margin>
+<const/block=text.font !== "off" ? 130 * text.size : 0>
 <const/chart=Math.max(
   60,
   Math.min(WIDTH - 2 * edge, height - 2 * edge - block),
 )>
 <const/textTop=edge + chart + (height - 2 * edge - chart - block) / 2>
-<const/outer=every(input.daily ? hours : days)>
-<const/inner=every(input.daily ? innerHours : innerDays)>
-<const/marks={
-  ink,
-  paper: background,
-  monthColor,
-  timeColor,
-  line: +line,
-  draw,
-  weekColors:
-    input.daily && colors === "weekday"
-      ? [sunday, monday, tuesday, wednesday, thursday, friday, saturday]
-      : undefined,
-  monthFacing,
-  timeFacing,
-  months: months === "off" ? undefined : months,
-  monthSize: +monthSize,
-  outer: outer
-    ? { every: outer, size: +daySize, facing: dayFacing, color: dayColor }
-    : undefined,
-  inner:
-    input.dials?.[1] && inner
-      ? {
-          every: inner,
-          size: +innerDaySize,
-          facing: innerDayFacing,
-          color: innerDayColor,
-        }
-      : undefined,
-  guides: every(input.daily ? hourGuides : guides),
-  times,
-  clock,
-  timeSize: +timeSize,
-  handLength: +handLength,
-  handWidth: +handWidth,
-  timeDistance: +timeDistance,
-  timeAlign,
-}>
 
 <html-style>
   @page {
@@ -147,7 +81,7 @@ static function degrees(value: number, positive: string, negative: string) {
     text-anchor="middle"
     style=`--fit:${(85 * WIDTH) / height}vh`
   >
-    <rect width=WIDTH height=height fill=background/>
+    <rect width=WIDTH height=height fill=paper.color/>
     <svg
       x=(WIDTH - chart) / 2
       overflow="visible"
@@ -155,28 +89,33 @@ static function degrees(value: number, positive: string, negative: string) {
       width=chart
       height=chart
     >
-      <${input.content}(marks)/>
+      <${input.content}({
+        paper: paper.color,
+        ...line.marks,
+        ...months.marks,
+        outer: outer.dial,
+        inner: inner.dial,
+        guides: +(input.daily ? hourGuides : guides) || undefined,
+        ...times.marks,
+      })/>
     </svg>
-    <if=text !== "off">
+    <if=text.font !== "off">
       <g
-        fill=textColor
-        font-family=FONTS[text]
-        style=(
-          textCase === "upper" &&
-          "text-transform:uppercase;letter-spacing:0.15em"
-        )
+        fill=text.color
+        font-family=FONTS[text.font]
+        style=text.upper && "text-transform:uppercase;letter-spacing:0.15em"
       >
-        <text x=WIDTH / 2 y=textTop + 50 * +textSize font-size=28 * +textSize>
-          ${heading || found.name}
+        <text x=WIDTH / 2 y=textTop + 50 * text.size font-size=28 * text.size>
+          ${text.title || found.name}
         </text>
-        <text x=WIDTH / 2 y=textTop + 82 * +textSize font-size=14 * +textSize>
+        <text x=WIDTH / 2 y=textTop + 82 * text.size font-size=14 * text.size>
           ${
-            subheading ||
+            text.subtitle ||
             `${degrees(found.lat, "N", "S")}, ${degrees(found.lon, "E", "W")}`
           }
         </text>
-        <text x=WIDTH / 2 y=textTop + 120 * +textSize font-size=18 * +textSize>
-          ${footer || input.year}
+        <text x=WIDTH / 2 y=textTop + 120 * text.size font-size=18 * text.size>
+          ${text.footer || input.year}
         </text>
       </g>
     </if>
@@ -189,77 +128,14 @@ static function degrees(value: number, positive: string, negative: string) {
     </details>
     <details>
       <summary>Line</summary>
-      <choice label="Draw" options=["wave", "ribbon"] value:=draw/>
-      <if=draw === "wave">
-        <slider label="Width" min=0.25 max=6 step=0.25 value:=line/>
-      </if>
-      <if=input.daily>
-        <choice label="Colors" options=["one", "weekday"] value:=colors/>
-      </if>
-      <if=input.daily && colors === "weekday">
-        <fieldset>
-          <field type="color" label="Sun" value:=sunday/>
-          <field type="color" label="Mon" value:=monday/>
-          <field type="color" label="Tue" value:=tuesday/>
-          <field type="color" label="Wed" value:=wednesday/>
-          <field type="color" label="Thu" value:=thursday/>
-          <field type="color" label="Fri" value:=friday/>
-          <field type="color" label="Sat" value:=saturday/>
-        </fieldset>
-      </if>
-      <else>
-        <field type="color" label="Color" value:=ink/>
-      </else>
+      <${line.controls}/>
     </details>
     <details>
       <summary>Labels</summary>
-      <choice label="Months" options=["off", "j", "jan", "1"] value:=months/>
-      <if=months !== "off">
-        <fieldset>
-          <slider label="Size" min=0.5 max=3 step=0.1 value:=monthSize/>
-          <if=input.round>
-            <choice label="Facing" options=FACINGS value:=monthFacing/>
-          </if>
-          <field type="color" label="Color" value:=monthColor/>
-        </fieldset>
-      </if>
+      <${months.controls}/>
+      <${outer.controls}/>
+      <${inner.controls}/>
       <if=input.dials>
-        <if=input.daily>
-          <choice label=(input.dials[0]) options=HOUR_STEPS value:=hours/>
-        </if>
-        <else>
-          <choice label=(input.dials[0]) options=DAY_STEPS value:=days/>
-        </else>
-        <if=outer>
-          <fieldset>
-            <slider label="Size" min=0.5 max=3 step=0.1 value:=daySize/>
-            <if=input.round>
-              <choice label="Facing" options=FACINGS value:=dayFacing/>
-            </if>
-            <field type="color" label="Color" value:=dayColor/>
-          </fieldset>
-        </if>
-        <if=(input.dials[1])>
-          <if=input.daily>
-            <choice
-              label=(input.dials[1])
-              options=HOUR_STEPS
-              value:=innerHours
-            />
-          </if>
-          <else>
-            <choice label=(input.dials[1]) options=DAY_STEPS value:=innerDays/>
-          </else>
-          <if=inner>
-            <fieldset>
-              <slider label="Size" min=0.5 max=3 step=0.1 value:=innerDaySize/>
-              <if=input.round>
-                <choice label="Facing" options=FACINGS value:=innerDayFacing/>
-              </if>
-              <field type="color" label="Color" value:=innerDayColor/>
-            </fieldset>
-          </if>
-        </if>
         <if=input.daily>
           <choice label="Guides" options=HOUR_STEPS value:=hourGuides/>
         </if>
@@ -267,57 +143,15 @@ static function degrees(value: number, positive: string, negative: string) {
           <choice label="Guides" options=DAY_STEPS value:=guides/>
         </else>
       </if>
-      <choice
-        label="Times"
-        options=["off", "highs", "lows", "all"]
-        value:=times
-      />
-      <if=times !== "off">
-        <fieldset>
-          <choice label="Clock" options=["analog", "24h", "12h"] value:=clock/>
-          <if=clock === "analog">
-            <slider label="Length" min=0.5 max=4 step=0.1 value:=handLength/>
-            <slider label="Thickness" min=0.1 max=2 step=0.05 value:=handWidth/>
-          </if>
-          <else>
-            <slider label="Size" min=0.5 max=4 step=0.1 value:=timeSize/>
-          </else>
-          <choice label="Align" options=["line", "row"] value:=timeAlign/>
-          <slider label="Distance" min=0 max=1.5 step=0.05 value:=timeDistance/>
-          <if=input.round>
-            <choice label="Facing" options=FACINGS value:=timeFacing/>
-          </if>
-          <field type="color" label="Color" value:=timeColor/>
-        </fieldset>
-      </if>
+      <${times.controls}/>
     </details>
     <details>
       <summary>Text</summary>
-      <choice
-        label="Text"
-        options=["off", "serif", "sans", "mono"]
-        value:=text
-      />
-      <if=text !== "off">
-        <fieldset>
-          <field label="Title" placeholder=found.name value:=heading/>
-          <field label="Subtitle" placeholder="Coordinates" value:=subheading/>
-          <field label="Footer" placeholder=`${input.year}` value:=footer/>
-          <slider label="Size" min=0.5 max=2 step=0.05 value:=textSize/>
-          <choice label="Case" options=["normal", "upper"] value:=textCase/>
-          <field type="color" label="Color" value:=textColor/>
-        </fieldset>
-      </if>
+      <${text.controls}/>
     </details>
     <details>
       <summary>Paper</summary>
-      <choice
-        label="Shape"
-        options=["3:4", "2:3", "4:5", "ISO", "1:1", "4:3"]
-        value:=paper
-      />
-      <slider label="Margin" min=0 max=0.25 step=0.01 value:=margin/>
-      <field type="color" label="Color" value:=background/>
+      <${paper.controls}/>
     </details>
   </div>
 </div>

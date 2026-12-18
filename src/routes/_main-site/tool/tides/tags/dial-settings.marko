@@ -1,0 +1,51 @@
+export interface Input {
+  name: "outer" | "inner";
+  label?: string;
+  daily?: boolean;
+  round?: boolean;
+  days: string;
+  hours: string;
+}
+
+<let-search/days=input.days key=`${input.name}Days`/>
+<let-search/hours=input.hours key=`${input.name}Hours`/>
+<let-search/size="1" key=`${input.name}Size`/>
+<let-search/facing="upright" key=`${input.name}Facing`/>
+<let-search/color="#000000" key=`${input.name}Color`/>
+<const/every=input.daily ? hours : days>
+
+<define/controls>
+  <if=input.label>
+    <if=input.daily>
+      <choice
+        label=input.label
+        options=["off", "1", "2", "3", "6"]
+        value:=hours
+      />
+    </if>
+    <else>
+      <choice
+        label=input.label
+        options=["off", "1", "2", "5", "10"]
+        value:=days
+      />
+    </else>
+    <if=every !== "off">
+      <fieldset>
+        <slider label="Size" min=0.5 max=3 step=0.1 value:=size/>
+        <if=input.round>
+          <choice label="Facing" options=["upright", "radial"] value:=facing/>
+        </if>
+        <field type="color" label="Color" value:=color/>
+      </fieldset>
+    </if>
+  </if>
+</define>
+
+<return={
+  dial:
+    input.label && every !== "off"
+      ? { every: +every, size: +size, facing, color }
+      : undefined,
+  controls,
+}>

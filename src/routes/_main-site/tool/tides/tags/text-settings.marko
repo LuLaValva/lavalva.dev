@@ -1,0 +1,37 @@
+export interface Input {
+  title: string;
+  footer: string;
+}
+
+<let-search/font="serif" key="text"/>
+<let-search/title="" key="heading"/>
+<let-search/subtitle="" key="subheading"/>
+<let-search/footer="" key="footer"/>
+<let-search/size="1" key="textSize"/>
+<let-search/textCase="normal" key="textCase"/>
+<let-search/color="#000000" key="textColor"/>
+
+<define/controls>
+  <choice label="Text" options=["off", "serif", "sans", "mono"] value:=font/>
+  <if=font !== "off">
+    <fieldset>
+      <field label="Title" placeholder=input.title value:=title/>
+      <field label="Subtitle" placeholder="Coordinates" value:=subtitle/>
+      <field label="Footer" placeholder=input.footer value:=footer/>
+      <slider label="Size" min=0.5 max=2 step=0.05 value:=size/>
+      <choice label="Case" options=["normal", "upper"] value:=textCase/>
+      <field type="color" label="Color" value:=color/>
+    </fieldset>
+  </if>
+</define>
+
+<return={
+  font,
+  title,
+  subtitle,
+  footer,
+  size: +size,
+  upper: textCase === "upper",
+  color,
+  controls,
+}>
