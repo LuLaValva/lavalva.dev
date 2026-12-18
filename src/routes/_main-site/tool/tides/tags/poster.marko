@@ -97,6 +97,12 @@ static function degrees(value: number, positive: string, negative: string) {
 <const/textTop=edge + chart + (height - 2 * edge - chart - block) / 2>
 <const/outer=every(input.daily ? hours : days)>
 <const/inner=every(input.daily ? innerHours : innerDays)>
+<script>
+  document.documentElement.style.setProperty(
+    "--page",
+    `${WIDTH}px ${height}px`,
+  );
+</script>
 <div class="poster-page">
   <svg
     class="poster"
@@ -400,6 +406,7 @@ static function degrees(value: number, positive: string, negative: string) {
   }
 
   @page {
+    size: var(--page);
     margin: 0;
   }
 
