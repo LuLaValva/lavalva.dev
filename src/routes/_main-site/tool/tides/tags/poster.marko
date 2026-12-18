@@ -89,15 +89,15 @@ static function degrees(value: number, positive: string, negative: string) {
       width=chart
       height=chart
     >
-      <${input.content}({
-        paper: paper.color,
-        ...line.marks,
-        ...months.marks,
-        outer: outer.dial,
-        inner: inner.dial,
-        guides: +(input.daily ? hourGuides : guides) || undefined,
-        ...times.marks,
-      })/>
+      <${input.content}
+        paper=paper.color
+        ...line.marks
+        ...months.marks
+        outer=outer.dial
+        inner=inner.dial
+        guides=+(input.daily ? hourGuides : guides) || undefined
+        ...times.marks
+      />
     </svg>
     <if=text.font !== "off">
       <g
